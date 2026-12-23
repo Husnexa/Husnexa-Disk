@@ -15,6 +15,7 @@ public sealed class AppRow(InstalledApp app)
     public InstalledApp App { get; } = app;
     public string Name => Ltr(App.Name);
     public string About => Ltr(string.Join("   ", new[] { App.Publisher, App.Version }.Where(s => s.Length > 0)));
+    public override string ToString() => Speech.Join(Name, Size, Date, About);
     public string Date => App.Installed?.ToString("d") ?? "";
     public string Size => App.Bytes > 0 ? Format.Bytes(App.Bytes) : "";
 }

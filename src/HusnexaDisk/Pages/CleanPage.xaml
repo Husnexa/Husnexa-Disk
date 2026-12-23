@@ -39,12 +39,13 @@
           </Grid>
         </DataTemplate>
         <DataTemplate DataType="{x:Type a:TickRow}">
-              <Grid Height="40" ToolTip="{Binding Path}" ToolTipService.InitialShowDelay="900">
+              <Grid Height="44" ToolTip="{Binding Path}" ToolTipService.InitialShowDelay="900">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="90"/><ColumnDefinition Width="86"/></Grid.ColumnDefinitions>
-                <CheckBox IsChecked="{Binding Ticked}" IsEnabled="{Binding CanTick}" AutomationProperties.Name="{Binding Name}"/>
+                <Border Grid.ColumnSpan="9" Style="{StaticResource RowLine}"/>
+                <CheckBox IsChecked="{Binding Ticked}" Style="{StaticResource RowTick}" IsEnabled="{Binding CanTick}" AutomationProperties.Name="{Binding Name}"/>
                 <StackPanel Grid.Column="1" VerticalAlignment="Center">
                   <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-                  <TextBlock Text="{Binding Folder}" Foreground="{DynamicResource Text3}" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Folder}" Foreground="{DynamicResource Text3}" FontSize="12" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
                 <TextBlock Grid.Column="2" Text="{Binding Note}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" Margin="12,0"/>
                 <TextBlock Grid.Column="3" Style="{StaticResource Number}" Foreground="{DynamicResource Text2}" Text="{Binding Date}" VerticalAlignment="Center"/>

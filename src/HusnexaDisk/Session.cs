@@ -48,6 +48,10 @@ public sealed class Session(UndoLog? log = null, SnapshotStore? store = null, Sp
         if (Scan is not null) ScanChanged?.Invoke();
     }
 
+    public Core.Update.Updater Updater { get; init; } = new(System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Husnexa Disk"), UpdateBar.Now);
+    /// <summary>A newer version that waits for the user's click.</summary>
+    public Core.Update.NewVersion? Found { get; set; }
+
     /// <summary>A page sends the user to the place where something can be done.</summary>
     public event Action<Help>? Go;
     public void GoTo(Help place) { if (place == Help.WindowsStorage) OpenWindowsStorage(); else Go?.Invoke(place); }
@@ -207,6 +211,7 @@ public class TickRow(string path, long bytes, DateTime modified, SafetyAnswer sa
         set { if (_ticked != (value && CanTick)) { _ticked = value && CanTick; Raise(); } }
     }
 
+    public override string ToString() => Speech.Join(Name, Size, Date, Folder, Note, Ticked ? T("chosen") : "");
     public Candidate ToCandidate() => new(Path, Bytes, Node);
     public event PropertyChangedEventHandler? PropertyChanged;
     protected void Raise([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new(name));

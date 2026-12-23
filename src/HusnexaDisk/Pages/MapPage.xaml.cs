@@ -1,5 +1,6 @@
 using System.IO;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -95,6 +96,7 @@ public partial class MapPage : UserControl
         var rows = new List<DriveRow>();
         var today = DateOnly.FromDateTime(DateTime.Now);
         _session.Space.Record(SpaceHistory.Now(), today);
+        UpdateBox.IsChecked = _session.Updater.Settings.Automatic;
         AlertBox.IsChecked = new SpaceAlert().IsOn;
         MenuBox.IsChecked = new ScanEntry().IsOn(Environment.ProcessPath!);
         foreach (var d in DriveInfo.GetDrives())
@@ -130,6 +132,12 @@ public partial class MapPage : UserControl
     {
         try { new ScanEntry().Set(on, Environment.ProcessPath!, T("Scan with Husnexa Disk")); }
         catch (Exception x) when (x is UnauthorizedAccessException or IOException or System.Security.SecurityException) { if (IsLoaded) Say.Problem(Window.GetWindow(this)!, x.Message); }
+    }
+
+    private void Update_Changed(object sender, RoutedEventArgs e)
+    {
+        bool on = UpdateBox.IsChecked == true;
+        if (_session.Updater.Settings.Automatic != on) _session.Updater.Settings = _session.Updater.Settings with { Automatic = on };
     }
 
     private void Alert_Changed(object sender, RoutedEventArgs e)
@@ -326,7 +334,15 @@ public partial class MapPage : UserControl
     }
 
     /// <summary>Room for the longest explanation, the same for every choice so that the map does not jump.</summary>
-    private void MapPanel_SizeChanged(object sender, SizeChangedEventArgs e) => About.Height = e.NewSize.Width switch { < 480 => 70, < 800 => 36, _ => 20 };
+    private void MapPanel_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        bool low = MapIsLow;
+        About.Height = low ? 20 : e.NewSize.Width switch { < 480 => 70, < 800 => 36, _ => 20 };
+        foreach (var size in Legend.Children.OfType<Button>().Select(b => ((StackPanel)b.Content).Children[2])) size.Visibility = low ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    /// <summary>With little height, as with large text on a small screen, the map gets the room and the words under it become short.</summary>
+    private bool MapIsLow => MapPanel.ActualHeight < 340;
 
     private async void ShowWhy()
     {
@@ -345,7 +361,7 @@ public partial class MapPage : UserControl
         Select(node, true);
     }
 
-    private async void ShowLegend(DiskNode folder)
+    private async void ShowLegend(DiskNode folder, FileKind? pressed = null)
     {
         int run = ++_kindRun;
         var sums = await Task.Run(() =>
@@ -361,14 +377,18 @@ public partial class MapPage : UserControl
             if (sums[(int)kind] == 0) continue;
             var line = new StackPanel { Orientation = Orientation.Horizontal };
             line.Children.Add(new Rectangle { Width = 12, Height = 12, RadiusX = 2, RadiusY = 2, Fill = new SolidColorBrush(Look.KindColor(kind)), Margin = new(0, 0, 6, 0) });
-            line.Children.Add(new TextBlock { Text = FileKinds.Label(kind) + " " + Ltr(Format.Bytes(sums[(int)kind])) });
+            line.Children.Add(new TextBlock { Text = FileKinds.Label(kind) });
+            line.Children.Add(new TextBlock { Text = Ltr(Format.Bytes(sums[(int)kind])), Margin = new(4, 0, 0, 0), Visibility = MapIsLow ? Visibility.Collapsed : Visibility.Visible });
+            bool chosen = View.Only == kind;
             var b = new Button
             {
-                Style = (Style)FindResource("Plain"), Content = line, ToolTip = T("Show only this kind in colour"),
-                BorderBrush = View.Only == kind ? (Brush)FindResource("Accent") : Brushes.Transparent, Margin = new(0, 0, 4, 0),
+                Style = (Style)FindResource("Plain"), Content = line, FontWeight = chosen ? FontWeights.SemiBold : FontWeights.Normal, ToolTip = Ltr(Format.Bytes(sums[(int)kind])) + "\n" + T("Show only this kind in colour"),
+                BorderBrush = chosen ? (Brush)FindResource("Accent") : Brushes.Transparent, Margin = new(0, 0, 4, 0),
             };
-            b.Click += (_, _) => { View.Only = View.Only == kind ? null : kind; ShowLegend(folder); };
+            AutomationProperties.SetName(b, Speech.Join(FileKinds.Label(kind) + " " + Format.Bytes(sums[(int)kind]), chosen ? T("chosen") : ""));
+            b.Click += (_, _) => { View.Only = View.Only == kind ? null : kind; ShowLegend(folder, kind); };
             Legend.Children.Add(b);
+            if (pressed == kind) b.Focus(); // the buttons are new; the keyboard stays where it was
         }
     }
 

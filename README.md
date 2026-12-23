@@ -30,12 +30,12 @@ Both files are on the [releases page](https://github.com/Husnexa/Husnexa-Disk/re
 The app is not code-signed, so SmartScreen may warn at the first start. Every release has a `SHA256SUMS.txt` to check a download against:
 
 ```powershell
-Get-FileHash .\HusnexaDisk-Setup-1.12.6.exe
+Get-FileHash .\HusnexaDisk-Setup-1.13.0.exe
 ```
 
 ## What it does
 
-- **Map:** every file is a tile, as large as the space it takes, coloured by kind. Double-click to go into a folder, click a kind in the legend to see only that kind in colour. Name, size and share stand beside the mouse. The folder tree next to it shows the same content.
+- **Colour map:** every file is a tile, as large as the space it takes, coloured by kind. Double-click to go into a folder, click a kind in the legend to see only that kind in colour. Name, size and share stand beside the mouse. The folder tree next to it shows the same content.
 - **Why did it fill up?** Right after a scan, one line says how much more there is than at your last scan of another day, and which folder or file grew most. The start page says when a drive lost more than 1 GB of free space in about a week.
 - **What can go?** After a scan of the Windows drive, the first line says how much old temporary files, crash reports and browser caches take, with a button to the list. Nothing goes before you confirm it.
 - **What fills it?** The five largest reasons in plain words, such as videos, games or Windows itself, each with the place to start and what can safely be done.
@@ -52,11 +52,12 @@ Get-FileHash .\HusnexaDisk-Setup-1.12.6.exe
 - **This PC, Startup:** switch off programs that start with Windows. The same switches as in Task Manager.
 - **This PC, Right-click menu:** hide entries that programs added to the right-click menu, and show them again.
 - **This PC, Cloud storage:** what the folders of OneDrive, Dropbox, iCloud, Google Drive and similar services take on this PC, and how much is only online. No sign-in, no download, and nothing is removed there.
-- **This PC, Windows settings:** ten useful switches that are hard to find, such as file extensions, "End task" in the taskbar, no advertising ID and no app suggestions. The app notes what was set before; "Put everything back" restores exactly that.
+- **This PC, Windows settings:** ten useful switches that are hard to find, such as file extensions, "End task" in the taskbar, blocking the advertising ID and hiding app suggestions. The app notes what was set before; "Put everything back" restores exactly that.
 - **This PC, Repair:** four buttons for the repair tools that come with Windows (`ipconfig /flushdns`, `ie4uinit -show`, `sfc /scannow`, `chkdsk /scan`). Windows asks before the last two, and on newer versions of Windows 11 also before the first.
 - **This PC, Monitor:** processor, memory, graphics, disk and network over the last minute, with clock speed, graphics memory, network link and battery, the temperature of the graphics card and the disks where they report one, and the programs that use the most. It measures only while the page is open. The temperature of the processor is not shown, because that would need a driver.
 - **Start a scan from Explorer:** drag a folder into the window, or switch on "Scan with Husnexa Disk" for the right-click menu of folders and drives (on Windows 11 under "Show more options"). It is off until you want it, and uninstalling takes it away again. Windows does not allow dragging into the app while it runs as administrator.
 - **Back and forward:** two arrows go through the tabs and folders you had open, as in Explorer (Alt+Left and Alt+Right).
+- **Updates:** when a new version is out, the app says so at the bottom of the window. "Update now" fetches it from this project's releases, checks its SHA-256 and opens the new version, both installed and portable.
 - **Undo:** everything the app moved, with a button to put it back, also after a restart.
 
 ## Pictures
@@ -122,7 +123,7 @@ Needs the [.NET 8 SDK](https://dotnet.microsoft.com/download), and [Inno Setup 6
 ```powershell
 dotnet test                       # engine tests
 .\scripts\build.ps1               # publish\HusnexaDisk.exe, runs without .NET installed
-.\scripts\build.ps1 -Installer    # also dist\HusnexaDisk-Setup-1.12.6.exe and the portable exe
+.\scripts\build.ps1 -Installer    # also dist\HusnexaDisk-Setup-1.13.0.exe and the portable exe
 ```
 
 With the .NET 10 SDK installed, the portable exe is built with .NET 10 inside; releases are made that way.
@@ -137,7 +138,7 @@ With the .NET 10 SDK installed, the portable exe is built with .NET 10 inside; r
 
 ## Privacy
 
-No account, no telemetry, no network access. The name at the bottom of the window opens the developer's GitHub page in your browser, only when you click it. The undo list, the Windows settings from before you changed them, the free space of each drive once a day (60 days), the last 20 scans of each place (names and sizes of files and folders from 1 MB, for the Changes tab) and the chosen theme and language are kept in `%LOCALAPPDATA%\Husnexa Disk` on your PC. "Forget earlier scans" on the Changes tab removes the scans of the place on the screen.
+No account and no telemetry. The only thing the app asks the internet for is its own latest version: once a day it reads the version number of the latest release from GitHub, which like any website sees the address of your connection. Nothing about you or your files is sent, and nothing is downloaded before you click "Update now". Switch it off on the start page with "Look for a new version once a day". The name at the bottom of the window opens the developer's GitHub page in your browser, only when you click it. The undo list, the Windows settings from before you changed them, the free space of each drive once a day (60 days), the last 20 scans of each place (names and sizes of files and folders from 1 MB, for the Changes tab) and the chosen theme and language are kept in `%LOCALAPPDATA%\Husnexa Disk` on your PC. "Forget earlier scans" on the Changes tab removes the scans of the place on the screen.
 
 ## Found a problem?
 

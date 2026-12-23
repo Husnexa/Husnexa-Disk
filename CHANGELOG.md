@@ -1,5 +1,18 @@
 # Changes
 
+## 1.13.0
+
+- The app updates itself: once a day it asks GitHub for the latest version and offers it at the bottom of the window. "Update now" fetches it, checks its SHA-256 and opens the new version. It can be switched off on the start page. Version 1.12.6 cannot do this yet and has to be replaced by hand once.
+- Screen readers now read every line of a list with its name, size and state, name the colours under the map, and say what the space bar did.
+- "Text size" in the accessibility settings of Windows is followed, up to 225 %.
+- The contrast themes of Windows are followed.
+- The privacy switches in Windows settings say what they do: "Hide offers in Explorer" instead of "No offers in Explorer".
+- The picture inside the Map tab is called "Colour map".
+- In the lists the whole height of a line can be clicked to tick it, and faint lines lead from the name to the size.
+- Empty tabs have a button that leads to the drives.
+- The Monitor says which disk speed is reading and which is writing, and the "still working" bar moves.
+- Slightly larger small print and slightly stronger colours for links and buttons.
+
 ## 1.12.6
 
 - The summary after a scan says that browser caches are part of what can probably go.

@@ -30,6 +30,7 @@ public partial class MainWindow : Window
     {
         Session = session;
         InitializeComponent();
+        TextSize.Follow(this, Body, 905, 500);
         // A maximized window reaches a little over the edge of the screen; without this the top of the logo would be cut off.
         StateChanged += (_, _) => Root.Margin = new Thickness(0, WindowState == WindowState.Maximized ? 8 : 0, 0, 0);
         Maker.Text = T("Developed by {0}", "M. Husnan");
@@ -38,6 +39,7 @@ public partial class MainWindow : Window
         LanguageBox.ItemsSource = Words.Languages.Select(l => l.Name).ToList();
         LanguageBox.SelectedIndex = Array.FindIndex(Words.Languages, l => l.Code == Words.Language);
         _ready = true;
+        Updates.Use(session);
         _pages = [Map = new(session), Large = new(session), Same = new(session), Changes = new(session), Clean = new(session), Pc = new(session), Undo = new(session)];
         foreach (var p in _pages) { p.Visibility = Visibility.Collapsed; PageHost.Children.Add(p); }
         MapTab.IsChecked = true;
@@ -60,7 +62,11 @@ public partial class MainWindow : Window
         };
     }
 
-    private void NameTheme() => ThemeButton.Content = Look.IsDark ? T("Light theme") : T("Dark theme");
+    private void NameTheme()
+    {
+        ThemeButton.Content = Look.IsDark ? T("Light theme") : T("Dark theme");
+        ThemeButton.IsEnabled = !Look.IsContrast; // Windows chooses the colours then
+    }
     private void Theme_Click(object sender, RoutedEventArgs e) => Look.Toggle();
 
     /// <summary>Texts are read when a window is built, so a new window with the same scan takes over.</summary>
@@ -154,6 +160,18 @@ public partial class MainWindow : Window
         if (place.Tab == 5) Pc.Choose(place.Pc);
         new[] { MapTab, LargeTab, SameTab, ChangesTab, CleanTab, PcTab, UndoTab }[place.Tab].IsChecked = true;
         ShowArrows();
+    }
+
+    internal void Tell(string text) => ShowNotice(text, null);
+
+    private async void Look_Click(object sender, RoutedEventArgs e)
+    {
+        LookLink.IsEnabled = false;
+        Tell(T("Looking for a new version…"));
+        bool? newer = await Updates.LookAsync();
+        LookLink.IsEnabled = true;
+        if (newer == true) Notice.Visibility = Visibility.Collapsed;
+        else Tell(newer is null ? T("GitHub could not be reached. Is this PC online?") : T("This is the latest version."));
     }
 
     private void Maker_Click(object sender, RoutedEventArgs e) => Session.OpenMaker();

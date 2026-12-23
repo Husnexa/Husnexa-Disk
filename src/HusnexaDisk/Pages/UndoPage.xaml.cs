@@ -13,6 +13,7 @@ public sealed class UndoRow(UndoEntry entry)
     public UndoEntry Entry { get; } = entry;
     public bool CanUndo { get; } = entry.CanUndo;
     public Visibility ButtonVisibility => CanUndo ? Visibility.Visible : Visibility.Collapsed;
+    public override string ToString() => Speech.Join(Title, First, State);
     public string Title => T("{0}: {1}, {2}", T(Entry.What), Format.Items(Entry.Items.Count), Format.Bytes(Entry.Bytes));
     public string First => Ltr($"{Entry.Time:g}   {Entry.Items[0].Path}") + (Entry.Items.Count > 1 ? " " + T("and {0} more", Format.Count(Entry.Items.Count - 1)) : "");
     public string State => CanUndo ? "" : Entry.Items.TrueForAll(i => i.Restored) ? T("Restored") : Entry.ToOtherDrive ? T("Not found on the other drive") : T("No longer in the Recycle Bin");

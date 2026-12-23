@@ -63,7 +63,11 @@ public partial class App : Application
         if (e.Args is ["--real", var file, var place]) { Stress.Real(file, place); return; }
 #endif
         if (e.Args is [SpaceAlert.Argument]) { CheckSpace(); return; }
+#if DEBUG
+        if (UpdateTrial.Folder is not null) { UpdateTrial.Run(); return; }
+#endif
         var window = Open();
+        _ = window.Updates.StartAsync();
         // Used by the right-click menu, and by the restart as administrator to go on with the same drive.
         if (e.Args is [ScanEntry.Argument, var path] && Directory.Exists(path)) window.Map.StartScan(ScanEntry.Folder(path));
     }

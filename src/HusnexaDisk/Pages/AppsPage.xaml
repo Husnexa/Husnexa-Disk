@@ -11,9 +11,10 @@
         <ListBox.ItemTemplate><DataTemplate>
           <Grid Height="48">
             <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <Border Grid.ColumnSpan="9" Style="{StaticResource RowLine}"/>
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
-              <TextBlock Text="{Binding About}" Foreground="{DynamicResource Text3}" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding About}" Foreground="{DynamicResource Text3}" FontSize="12" TextTrimming="CharacterEllipsis"/>
             </StackPanel>
             <TextBlock Grid.Column="1" Style="{StaticResource Number}" Foreground="{DynamicResource Text2}" Text="{Binding Date}" VerticalAlignment="Center"/>
             <TextBlock Grid.Column="2" Style="{StaticResource Number}" Text="{Binding Size}" VerticalAlignment="Center"/>
@@ -45,7 +46,7 @@
         <ListBox.ItemTemplate><DataTemplate>
           <Grid Height="36">
             <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="86"/></Grid.ColumnDefinitions>
-            <CheckBox IsChecked="{Binding Ticked}" IsEnabled="{Binding CanTick}" AutomationProperties.Name="{Binding Path}"/>
+            <CheckBox IsChecked="{Binding Ticked}" Style="{StaticResource RowTick}" IsEnabled="{Binding CanTick}" AutomationProperties.Name="{Binding Path}"/>
             <TextBlock Grid.Column="1" Text="{Binding ShownPath}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
             <TextBlock Grid.Column="2" Text="{Binding Note}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" Margin="12,0"/>
             <TextBlock Grid.Column="3" Style="{StaticResource Number}" Text="{Binding Size}" VerticalAlignment="Center"/>

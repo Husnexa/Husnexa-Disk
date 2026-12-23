@@ -51,7 +51,7 @@ public partial class MenuPage : UserControl
 
     private void List_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Space && List.SelectedItem is SwitchRow row) { row.On = !row.On; e.Handled = true; }
+        if (e.Key == Key.Space && List.SelectedItem is SwitchRow row) { row.On = !row.On; Speech.Say(List, row.State); e.Handled = true; }
     }
 
     private void Explorer_Click(object sender, RoutedEventArgs e) { if (List.SelectedItem is SwitchRow { File: { } file }) Session.ShowInExplorer(file); }

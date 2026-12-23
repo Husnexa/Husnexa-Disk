@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
 using HusnexaDisk.Core;
+using HusnexaDisk.Core.Explain;
 using HusnexaDisk.Core.Clean;
 using static HusnexaDisk.Core.Words;
 
@@ -31,6 +32,8 @@ public partial class LargePage : UserControl
         session.ScanChanged += Fill;
         session.Moved += (_, _) => Fill();
     }
+
+    private void Choose_Click(object sender, RoutedEventArgs e) => _session.GoTo(Help.None);
 
     private void Filter_Changed(object sender, SelectionChangedEventArgs e) => Fill();
 
@@ -74,7 +77,7 @@ public partial class LargePage : UserControl
 
     private void List_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Space && List.SelectedItem is TickRow row) { row.Ticked = !row.Ticked; e.Handled = true; }
+        if (e.Key == Key.Space && List.SelectedItem is TickRow row) { row.Ticked = !row.Ticked; Speech.Say(List, row.CanTick ? row.Ticked ? T("chosen") : T("not chosen") : row.Note); e.Handled = true; }
     }
 
     private void Explorer_Click(object sender, RoutedEventArgs e) { if (List.SelectedItem is TickRow r) Session.ShowInExplorer(r.Path); }

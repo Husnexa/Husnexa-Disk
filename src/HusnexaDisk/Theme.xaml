@@ -58,7 +58,7 @@
   <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
     <Setter Property="Background" Value="{DynamicResource AccentFill}"/>
     <Setter Property="BorderBrush" Value="{DynamicResource AccentFill}"/>
-    <Setter Property="Foreground" Value="White"/>
+    <Setter Property="Foreground" Value="{DynamicResource OnAccent}"/>
     <Setter Property="FontWeight" Value="SemiBold"/>
     <Style.Triggers>
       <Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource AccentHover}"/></Trigger>
@@ -110,8 +110,8 @@
             <Border x:Name="Box" Width="18" Height="18" CornerRadius="4" Background="{DynamicResource Bg}"
                     BorderBrush="{DynamicResource Text3}" BorderThickness="1" VerticalAlignment="Center">
               <Grid FlowDirection="LeftToRight">
-                <Path x:Name="Tick" Data="M 3 8 L 6.5 11.5 L 13 4.5" Stroke="White" StrokeThickness="2" Visibility="Collapsed"/>
-                <Rectangle x:Name="Some" Width="8" Height="2" Fill="White" Visibility="Collapsed"/>
+                <Path x:Name="Tick" Data="M 3 8 L 6.5 11.5 L 13 4.5" Stroke="{DynamicResource OnAccent}" StrokeThickness="2" Visibility="Collapsed"/>
+                <Rectangle x:Name="Some" Width="8" Height="2" Fill="{DynamicResource OnAccent}" Visibility="Collapsed"/>
               </Grid>
             </Border>
             <ContentPresenter x:Name="Label" Margin="8,0,0,0" VerticalAlignment="Center"/>
@@ -134,6 +134,18 @@
         </ControlTemplate>
       </Setter.Value>
     </Setter>
+  </Style>
+
+  <!-- in a list the whole height of the line can be clicked, not only the small box -->
+  <Style x:Key="RowTick" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
+    <Setter Property="VerticalAlignment" Value="Stretch"/>
+  </Style>
+  <!-- leads the eye from a name on the left to its size on the right -->
+  <Style x:Key="RowLine" TargetType="Border">
+    <Setter Property="BorderBrush" Value="{DynamicResource Line}"/>
+    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    <Setter Property="Opacity" Value="0.6"/>
+    <Setter Property="IsHitTestVisible" Value="False"/>
   </Style>
 
   <Style TargetType="TextBox">
@@ -180,7 +192,7 @@
           </Border>
           <ControlTemplate.Triggers>
             <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource Raised}"/></Trigger>
-            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBg}"/></Trigger>
+            <Trigger Property="IsSelected" Value="True"><Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentBg}"/><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ChosenLine}"/></Trigger>
             <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource Accent}"/></Trigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
@@ -227,6 +239,22 @@
             <Trigger Property="IsIndeterminate" Value="True">
               <Setter TargetName="PART_Indicator" Property="Opacity" Value="0.35"/>
             </Trigger>
+            <!-- breathes slowly while it is on the screen, unless Windows is set to show no animations -->
+            <MultiDataTrigger>
+              <MultiDataTrigger.Conditions>
+                <Condition Binding="{Binding IsIndeterminate, RelativeSource={RelativeSource Self}}" Value="True"/>
+                <Condition Binding="{Binding IsVisible, RelativeSource={RelativeSource Self}}" Value="True"/>
+                <Condition Binding="{Binding Path=(SystemParameters.ClientAreaAnimation)}" Value="True"/>
+              </MultiDataTrigger.Conditions>
+              <MultiDataTrigger.EnterActions>
+                <BeginStoryboard x:Name="Breathe">
+                  <Storyboard RepeatBehavior="Forever" AutoReverse="True" Timeline.DesiredFrameRate="15">
+                    <DoubleAnimation Storyboard.TargetName="PART_Indicator" Storyboard.TargetProperty="Opacity" From="0.2" To="0.9" Duration="0:0:0.9"/>
+                  </Storyboard>
+                </BeginStoryboard>
+              </MultiDataTrigger.EnterActions>
+              <MultiDataTrigger.ExitActions><StopStoryboard BeginStoryboardName="Breathe"/></MultiDataTrigger.ExitActions>
+            </MultiDataTrigger>
           </ControlTemplate.Triggers>
         </ControlTemplate>
       </Setter.Value>
@@ -287,6 +315,7 @@
 
   <!-- ===== menus and tips ===== -->
   <Style TargetType="ContextMenu">
+    <Setter Property="LayoutTransform" Value="{DynamicResource TextScale}"/>
     <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="Template">
       <Setter.Value>
@@ -315,6 +344,7 @@
     </Setter>
   </Style>
   <Style TargetType="ToolTip">
+    <Setter Property="LayoutTransform" Value="{DynamicResource TextScale}"/>
     <Setter Property="Foreground" Value="{DynamicResource Text}"/>
     <Setter Property="Template">
       <Setter.Value>

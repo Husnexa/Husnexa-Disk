@@ -15,6 +15,8 @@ public static class Look
     private static readonly string SettingFile = Path.Combine(Folder, "theme.txt"), LanguageFile = Path.Combine(Folder, "language.txt");
 
     public static bool IsDark { get; private set; } = true;
+    /// <summary>One of the contrast themes of Windows is on. Its colours win over dark and light.</summary>
+    public static bool IsContrast { get; private set; }
     public static event Action? Changed;
 
     public static void Start()
@@ -22,6 +24,7 @@ public static class Look
         string language = Saved(LanguageFile);
         UseLanguage(language.Length > 0 ? language : System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName);
         Apply(Saved(SettingFile) switch { "dark" => true, "light" => false, _ => WindowsIsDark() });
+        SystemParameters.StaticPropertyChanged += (_, e) => { if (e.PropertyName == nameof(SystemParameters.HighContrast)) Application.Current.Dispatcher.BeginInvoke(() => Apply(IsDark)); };
     }
 
     public static void Toggle()
@@ -55,10 +58,29 @@ public static class Look
         catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* works, only not remembered */ }
     }
 
-    public static void Apply(bool dark)
+    /// <summary>The colours the user chose in the contrast theme of Windows.</summary>
+    private static ResourceDictionary ContrastColors()
+    {
+        var all = new ResourceDictionary();
+        void Use(Color color, params string[] keys)
+        {
+            foreach (string key in keys) { var b = new SolidColorBrush(color); b.Freeze(); all[key] = b; }
+        }
+        Use(SystemColors.WindowColor, "Bg", "Panel", "Raised", "Track", "AccentBg", "WarnBg");
+        Use(SystemColors.WindowTextColor, "Line", "Text", "Text2", "Text3", "Warn", "Danger", "Good");
+        Use(SystemColors.HotTrackColor, "Accent");
+        Use(SystemColors.HighlightColor, "AccentFill", "AccentHover", "ChosenLine");
+        Use(SystemColors.HighlightTextColor, "OnAccent");
+        return all;
+    }
+
+    public static void Apply(bool dark) => Apply(dark, SystemParameters.HighContrast);
+
+    internal static void Apply(bool dark, bool contrast)
     {
         IsDark = dark;
-        Application.Current.Resources.MergedDictionaries[0] = new ResourceDictionary
+        IsContrast = contrast;
+        Application.Current.Resources.MergedDictionaries[0] = contrast ? ContrastColors() : new ResourceDictionary
         {
             Source = new Uri($"/HusnexaDisk;component/Colors.{(dark ? "Dark" : "Light")}.xaml", UriKind.Relative),
         };

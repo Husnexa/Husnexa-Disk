@@ -34,11 +34,12 @@ internal static class Demo
         string scans = Path.ChangeExtension(log, ".scans"), space = Path.ChangeExtension(log, ".space"), photos = Path.ChangeExtension(log, ".photos");
         try
         {
-            var session = new Session(new UndoLog(log), new SnapshotStore(scans), new SpaceHistory(space));
+            var session = new Session(new UndoLog(log), new SnapshotStore(scans), new SpaceHistory(space)) { Updater = new(Path.ChangeExtension(log, ".updates"), UpdateBar.Now) };
             session.Log.Entries.AddRange(History());
             session.SampleJunk = _ => Junk();
             session.Guard.SampleProfile = "Sam";
             Look.UseLanguage("en");
+            TextSize.Sample = 1;
             Look.Apply(true);
             var w = new MainWindow(session) { Left = -9000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false };
             w.Map.SetDrives([
@@ -47,9 +48,18 @@ internal static class Demo
             w.Undo.BinContents = () => (6_842 * MB, 214);
             w.Show();
             await Shot(w, folder, "start-dark");
+            w.Updates.ShowSample(0);
+            await Shot(w, folder, "update-dark");
+            w.Updates.ShowSample(0.4);
+            await Shot(w, folder, "update-getting");
+            session.Found = null;
+            w.Updates.Visibility = Visibility.Collapsed;
 
             w.ChangesTab.IsChecked = true;
             await Shot(w, folder, "changes-none");
+            w.LargeTab.IsChecked = true;
+            await Shot(w, folder, "large-none");
+            w.ChangesTab.IsChecked = true;
             var root = Tree();
             session.Store.Save(Earlier(root), 2_410, true, new DateTime(2026, 11, 6, 20, 15, 0));
             session.SetScan(new ScanResult(root, true, TimeSpan.FromSeconds(0), 0, null));
@@ -85,6 +95,12 @@ internal static class Demo
             w.Large.Search.Text = "gx .mp4";
             await Task.Delay(400);
             await Shot(w, folder, "large-search");
+            Look.Apply(true, true);
+            await Shot(w, folder, "large-contrast");
+            w.MapTab.IsChecked = true;
+            await Shot(w, folder, "map-contrast");
+            w.LargeTab.IsChecked = true;
+            Look.Apply(true);
             w.Large.Search.Text = "";
 
             w.SameTab.IsChecked = true;
@@ -116,6 +132,33 @@ internal static class Demo
             await Shot(review, folder, "review-dark");
             review.Close();
 
+            foreach (var (percent, wide, high) in new[] { (1.25, 1240.0, 800.0), (1.5, 1366, 728), (2.25, 1920, 1040), (2.25, 1240, 800) })
+            {
+                TextSize.Sample = percent;
+                string end = $"-text{percent * 100:0}-{wide:0}";
+                MainWindow large = null!;
+                session.ChangeWindow(() => large = new MainWindow(session) { Left = -9000, Top = 0, Width = wide, Height = high, WindowStartupLocation = WindowStartupLocation.Manual, ShowInTaskbar = false, ShowActivated = false });
+                large.Undo.BinContents = () => (6_842 * MB, 214);
+                large.Show();
+                large.Map.StartPanel.Visibility = Visibility.Collapsed;
+                large.Map.ResultPanel.Visibility = Visibility.Visible;
+                large.Map.MapView.IsChecked = true;
+                await Shot(large, folder, "map" + end);
+                large.LargeTab.IsChecked = true;
+                await Shot(large, folder, "large" + end);
+                large.PcTab.IsChecked = true;
+                large.Pc.WindowsTab.IsChecked = true;
+                large.Pc.Settings.Show([.. WindowsSettings.All.Select((s, i) => new SettingState(s, i is 0 or 3, true))], 2);
+                await Shot(large, folder, "settings" + end);
+                large.Close();
+            }
+            review = new ReviewWindow(session, "Large files", [.. LargeFiles.Find(root, 100 * MB).Take(9).Select(f => new Candidate(f.FullPath, f.Allocated, f))])
+            { Left = -9000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowActivated = false };
+            review.Show();
+            await Shot(review, folder, "review-text225");
+            review.Close();
+            TextSize.Sample = 1;
+
             foreach (string language in new[] { "ur", "ar", "es", "pt", "fr", "de", "zh" })
             {
                 Look.UseLanguage(language);
@@ -130,7 +173,10 @@ internal static class Demo
                 w.Map.StartPanel.Visibility = Visibility.Visible;
                 w.Map.ResultPanel.Visibility = Visibility.Collapsed;
                 w.Map.SetDrives([new(@"C:\", Words.Ltr("Windows (C:)"), Words.T("{0} free of {1}", "18.4 GB", "476 GB"), 96, "", Words.T("At the pace of the last weeks it is full in about {0} days.", 24) + "\n" + Words.T("{0} less free than on {1}. A scan shows where it went.", "6.8 GB", Words.Date(new DateTime(2026, 11, 12))))]);
+                w.Updates.ShowSample(0);
                 await Shot(w, folder, "start-" + language);
+                session.Found = null;
+                w.Updates.Visibility = Visibility.Collapsed;
                 w.Map.StartPanel.Visibility = Visibility.Collapsed;
                 w.Map.ResultPanel.Visibility = Visibility.Visible;
                 w.Map.Summary.Text = "";
@@ -223,14 +269,29 @@ internal static class Demo
         Look.Apply(true);
     }
 
+    /// <summary>The names a screen reader gets for the lines and buttons on the screen.</summary>
+    private static IEnumerable<string> Heard(DependencyObject top)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(top); i++)
+        {
+            var child = VisualTreeHelper.GetChild(top, i);
+            if (child is UIElement { IsVisible: false }) continue;
+            if (child is System.Windows.Controls.ListBoxItem or System.Windows.Controls.Primitives.ButtonBase and not System.Windows.Controls.Primitives.RepeatButton)
+                yield return child.GetType().Name + ": " + System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement((UIElement)child).GetName();
+            foreach (string s in Heard(child)) yield return s;
+        }
+    }
+
     private static async Task Shot(Window w, string folder, string name)
     {
         await Task.Delay(350);
         await w.Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
         var root = (FrameworkElement)w.Content;
+        File.AppendAllLines(Path.Combine(folder, "names.txt"), Heard(root).Prepend("== " + name));
         const double scale = 1.5;
         double left = root.Margin.Left, top = root.Margin.Top;
-        var size = new Size(root.ActualWidth + left + root.Margin.Right, root.ActualHeight + top + root.Margin.Bottom);
+        double grown = root.LayoutTransform.Value.M11;
+        var size = new Size(root.ActualWidth * grown + left + root.Margin.Right, root.ActualHeight * grown + top + root.Margin.Bottom);
         var back = new DrawingVisual();
         using (var d = back.RenderOpen()) d.DrawRectangle(w is MainWindow ? (Brush)Application.Current.Resources.MergedDictionaries[0]["Panel"] : w.Background, null, new Rect(size));
         var picture = new RenderTargetBitmap((int)(size.Width * scale), (int)(size.Height * scale), 96 * scale, 96 * scale, PixelFormats.Pbgra32);

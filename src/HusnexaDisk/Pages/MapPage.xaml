@@ -31,6 +31,8 @@
         <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="26,2,0,0" Text="{l:T 'Looks once each time you sign in to Windows and shows a notification if needed. Nothing keeps running.'}"/>
         <CheckBox x:Name="MenuBox" Margin="0,14,0,0" Content="{l:T 'Show “Scan with Husnexa Disk” when I right-click a folder or drive'}" Checked="Menu_Changed" Unchecked="Menu_Changed"/>
         <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="26,2,0,0" Text="{l:T 'On Windows 11 the entry is under “Show more options”.'}"/>
+        <CheckBox x:Name="UpdateBox" Margin="0,14,0,0" Content="{l:T 'Look for a new version once a day'}" Checked="Update_Changed" Unchecked="Update_Changed"/>
+        <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="26,2,0,0" Text="{l:T 'The app asks GitHub for the latest version number and updates only when you click. Nothing about you or your files is sent.'}"/>
         <TextBlock x:Name="StartProblem" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="Collapsed"/>
         <Border x:Name="AdminHint" Margin="0,24,0,0" Padding="16,12" CornerRadius="6" Background="{DynamicResource Panel}">
           <DockPanel>
@@ -95,7 +97,7 @@
                     <TextBlock Text="{Binding Name}" FontWeight="{Binding Weight}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,0,8,0"/>
                   </DockPanel>
                   <TextBlock Grid.Column="1" Style="{StaticResource Number}" Text="{Binding Size}" VerticalAlignment="Center" Margin="0,0,0,3"/>
-                  <Border Grid.Column="1" Background="{DynamicResource Line}" CornerRadius="1" Width="60" Height="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,2" Visibility="{Binding BarVisibility}">
+                  <Border Grid.Column="1" Background="{DynamicResource Track}" CornerRadius="1" Width="60" Height="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,2" Visibility="{Binding BarVisibility}">
                     <Border Background="{DynamicResource Accent}" CornerRadius="1" HorizontalAlignment="Left" Width="{Binding BarWidth}"/>
                   </Border>
                   <TextBlock Grid.Column="2" Style="{StaticResource Number}" Foreground="{DynamicResource Text2}" Text="{Binding Count}" VerticalAlignment="Center"/>
@@ -109,7 +111,7 @@
         <DockPanel Grid.Column="2">
           <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="32" Margin="-12,0,0,4">
             <RadioButton x:Name="WhyView" Style="{StaticResource Tab}" Content="{l:T 'What fills it?'}" IsChecked="True" Checked="Side_Checked"/>
-            <RadioButton x:Name="MapView" Style="{StaticResource Tab}" Content="{l:T 'Map'}" Checked="Side_Checked"/>
+            <RadioButton x:Name="MapView" Style="{StaticResource Tab}" Content="{l:T 'Colour map'}" Checked="Side_Checked"/>
           </StackPanel>
           <Grid>
           <ScrollViewer x:Name="WhyPanel" VerticalScrollBarVisibility="Auto">
@@ -135,7 +137,7 @@
                   <TextBlock Text="{Binding Mostly}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                   <WrapPanel Margin="0,8,0,0">
                     <Button Content="{Binding HelpText}" Visibility="{Binding HelpVisibility}" Margin="0,0,8,0" Click="Help_Click"/>
-                    <Button Content="{l:T 'Show on the map'}" Click="Largest_Click"/>
+                    <Button Content="{l:T 'Show on the map'}" AutomationProperties.HelpText="{Binding Title}" Click="Largest_Click"/>
                   </WrapPanel>
                 </StackPanel>
               </DataTemplate></ItemsControl.ItemTemplate>

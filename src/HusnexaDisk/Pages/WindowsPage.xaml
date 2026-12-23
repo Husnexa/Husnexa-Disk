@@ -9,10 +9,10 @@
         <DataTemplate DataType="{x:Type p:SwitchRow}">
           <Grid MinHeight="46">
             <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="60"/></Grid.ColumnDefinitions>
-            <CheckBox IsChecked="{Binding On}" IsEnabled="{Binding CanChange}" AutomationProperties.Name="{Binding Name}"/>
+            <CheckBox Style="{StaticResource RowTick}" IsChecked="{Binding On}" IsEnabled="{Binding CanChange}" AutomationProperties.Name="{Binding Name}"/>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,4">
               <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
-              <TextBlock Text="{Binding About}" Foreground="{DynamicResource Text3}" FontSize="11.5" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding About}" Foreground="{DynamicResource Text3}" FontSize="12" TextWrapping="Wrap"/>
             </StackPanel>
             <TextBlock Grid.Column="2" Text="{Binding State}" TextAlignment="Right" VerticalAlignment="Center"/>
           </Grid>
@@ -28,7 +28,7 @@
             <Button DockPanel.Dock="Right" Content="{Binding Button}" AutomationProperties.HelpText="{Binding Name}" Click="Repair_Click" VerticalAlignment="Center" Margin="16,0,0,0"/>
             <StackPanel VerticalAlignment="Center" Margin="0,4">
               <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
-              <TextBlock Text="{Binding About}" Foreground="{DynamicResource Text3}" FontSize="11.5" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding About}" Foreground="{DynamicResource Text3}" FontSize="12" TextWrapping="Wrap"/>
             </StackPanel>
           </DockPanel>
         </DataTemplate>

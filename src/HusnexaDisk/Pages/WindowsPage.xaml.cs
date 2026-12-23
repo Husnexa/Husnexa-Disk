@@ -11,13 +11,17 @@ using static HusnexaDisk.Core.Words;
 namespace HusnexaDisk.Pages;
 
 /// <summary>The line above the repair tools.</summary>
-public sealed class RepairTitle;
+public sealed class RepairTitle
+{
+    public override string ToString() => T("Repair");
+}
 
 public sealed record RepairRow(Repair Repair)
 {
     public string Name => T(Repair.Title);
     public string About => T(Repair.Explanation);
     public string Button => Repair.NeedsAdministrator ? T("Start as administrator…") : T("Start");
+    public override string ToString() => Speech.Join(Name, About);
 }
 
 public partial class WindowsPage : UserControl
@@ -91,7 +95,7 @@ public partial class WindowsPage : UserControl
 
     private void List_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Space && List.SelectedItem is SwitchRow row && e.OriginalSource is not System.Windows.Controls.Primitives.ButtonBase) { row.On = !row.On; e.Handled = true; }
+        if (e.Key == Key.Space && List.SelectedItem is SwitchRow row && e.OriginalSource is not System.Windows.Controls.Primitives.ButtonBase) { row.On = !row.On; Speech.Say(List, row.State); e.Handled = true; }
     }
 
     [DllImport("user32", CharSet = CharSet.Unicode, EntryPoint = "SendNotifyMessageW")] private static extern int SendNotifyMessage(nint window, uint message, nint wide, string text);

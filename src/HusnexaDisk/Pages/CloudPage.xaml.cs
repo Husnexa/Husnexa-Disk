@@ -9,6 +9,7 @@ namespace HusnexaDisk.Pages;
 public sealed class CloudRow(CloudPlace place)
 {
     public CloudPlace Place => place;
+    public override string ToString() => Speech.Join(Name, Sizes, Path);
     public string Name => Ltr(place.Name);
     public string Path => Ltr(place.Path);
     public string Sizes => T("On this PC: {0}", Format.Bytes(place.OnPc)) + "      "

@@ -7,7 +7,10 @@ using static HusnexaDisk.Core.Words;
 
 namespace HusnexaDisk.Pages;
 
-public sealed record LoadRow(string Name, string Cpu, string Memory, string Io);
+public sealed record LoadRow(string Name, string Cpu, string Memory, string Io)
+{
+    public override string ToString() => Speech.Join(Name, T("Processor") + " " + Cpu, T("Memory") + " " + Memory, Io.Length > 0 ? T("Reads and writes") + " " + Io : "");
+}
 
 /// <summary>Live load of the PC. It only shows; it does not close programs.</summary>
 public partial class MonitorPage : UserControl
@@ -54,7 +57,7 @@ public partial class MonitorPage : UserControl
         CpuText.Text = $"{l.Cpu:0} %";
         MemoryText.Text = $"{Format.Bytes(l.MemoryUsed)} / {Format.Bytes(l.MemoryTotal)}";
         GpuText.Text = l.Gpu is { } g ? $"{g:0} %" : T("not measured");
-        DiskText.Text = $"{Rate(l.DiskRead)}   {Rate(l.DiskWrite)}";
+        DiskText.Text = T("{0} read   {1} written", Rate(l.DiskRead), Rate(l.DiskWrite));
         NetText.Text = $"\u2193 {Rate(l.NetDown)}   \u2191 {Rate(l.NetUp)}";
         CpuChart.Push(l.Cpu);
         MemoryChart.Push(100.0 * l.MemoryUsed / Math.Max(1, l.MemoryTotal));

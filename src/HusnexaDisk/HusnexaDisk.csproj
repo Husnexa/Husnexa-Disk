@@ -11,7 +11,7 @@
     <RootNamespace>HusnexaDisk</RootNamespace>
     <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <Version>1.12.6</Version>
+    <Version>1.13.0</Version>
     <Authors>M. Husnan</Authors>
     <Copyright>Copyright (c) 2026 M. Husnan. MIT License.</Copyright>
     <Description>Husnexa Disk</Description>

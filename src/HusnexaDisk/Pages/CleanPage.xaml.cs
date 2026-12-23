@@ -37,6 +37,8 @@ public sealed class JunkHeader : INotifyPropertyChanged
     public string Size => IsEmptyFolders ? "" : Format.Bytes(_group.Bytes);
     public string OpenText => IsOpen ? T("Hide list") : T("Show {0}", Format.Items(Rows.Count));
 
+    public override string ToString() => Speech.Join(Title, Size, Explanation, Notice, Ticked == true ? T("chosen") : "");
+
     public bool? Ticked
     {
         get { int n = Rows.Count(r => r.Ticked); return n == 0 ? false : n == Rows.Count ? true : null; }
@@ -54,7 +56,10 @@ public sealed class JunkHeader : INotifyPropertyChanged
 }
 
 /// <summary>The line above the groups that hold traces of the user.</summary>
-public sealed class PrivacyTitle;
+public sealed class PrivacyTitle
+{
+    public override string ToString() => T("Privacy");
+}
 
 public partial class CleanPage : UserControl
 {
@@ -156,7 +161,7 @@ public partial class CleanPage : UserControl
 
     private void List_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Space && List.SelectedItem is TickRow row) { row.Ticked = !row.Ticked; e.Handled = true; }
+        if (e.Key == Key.Space && List.SelectedItem is TickRow row) { row.Ticked = !row.Ticked; Speech.Say(List, row.CanTick ? row.Ticked ? T("chosen") : T("not chosen") : row.Note); e.Handled = true; }
     }
 
     private void Explorer_Click(object sender, RoutedEventArgs e) { if (List.SelectedItem is TickRow r) Session.ShowInExplorer(r.Path); }

@@ -55,12 +55,24 @@ public sealed class MapView : FrameworkElement
     protected override void OnRenderSizeChanged(SizeChangedInfo info) { base.OnRenderSizeChanged(info); Rebuild(); }
     protected override HitTestResult HitTestCore(PointHitTestParameters p) => new PointHitTestResult(this, p.HitPoint);
 
+    /// <summary>Pixels of the screen for one unit of this map, also when the page is shown larger.</summary>
+    private double Sharpness
+    {
+        get
+        {
+            double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+            for (DependencyObject? up = this; up is not null; up = VisualTreeHelper.GetParent(up))
+                if (up is FrameworkElement { LayoutTransform: ScaleTransform larger }) scale *= larger.ScaleX;
+            return scale;
+        }
+    }
+
     private unsafe void Paint()
     {
         Label(null, default);
         using var draw = _picture.RenderOpen();
         if (_tiles.Count == 0) { Mark(); return; }
-        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        double scale = Sharpness;
         int width = Math.Max(1, (int)Math.Ceiling(ActualWidth * scale)), height = Math.Max(1, (int)Math.Ceiling(ActualHeight * scale));
 
         var folder = Theme("Panel");
@@ -160,7 +172,7 @@ public sealed class MapView : FrameworkElement
     {
         using var draw = _label.RenderOpen();
         if (node is null || _root is null || ReferenceEquals(node, _root)) return;
-        double scale = VisualTreeHelper.GetDpi(this).DpiScaleX;
+        double scale = Sharpness;
         FormattedText Line(string s, FontWeight weight, string color) => new(s, CultureInfo.CurrentUICulture, FlowDirection.LeftToRight,
             new Typeface(new FontFamily("Segoe UI"), FontStyles.Normal, weight, FontStretches.Normal), 12, new SolidColorBrush(Theme(color)), scale)
             { MaxTextWidth = Math.Max(60, Math.Min(340, ActualWidth - 24)), MaxLineCount = 1, Trimming = TextTrimming.CharacterEllipsis };

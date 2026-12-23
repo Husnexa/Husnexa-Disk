@@ -4,13 +4,17 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 using HusnexaDisk.Core;
+using HusnexaDisk.Core.Explain;
 using HusnexaDisk.Core.Clean;
 using HusnexaDisk.Core.Safety;
 using static HusnexaDisk.Core.Words;
 
 namespace HusnexaDisk.Pages;
 
-public sealed record GroupRow(string Title, string Wasted);
+public sealed record GroupRow(string Title, string Wasted)
+{
+    public override string ToString() => Speech.Join(Title, Wasted);
+}
 
 public sealed class PictureRow(string path, DiskNode file, SafetyAnswer safety, Picture? picture, Func<string, ImageSource?> load) : TickRow(path, file.Size, file.ModifiedTime, safety, file)
 {
@@ -91,6 +95,8 @@ public partial class DuplicatesPage : UserControl
         Show([]);
         ShowTexts();
     }
+
+    private void Choose_Click(object sender, RoutedEventArgs e) => _session.GoTo(Help.None);
 
     private void ShowTexts()
     {
@@ -236,7 +242,7 @@ public partial class DuplicatesPage : UserControl
 
     private void List_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Space && List.SelectedItem is TickRow row) { row.Ticked = !row.Ticked; e.Handled = true; }
+        if (e.Key == Key.Space && List.SelectedItem is TickRow row) { row.Ticked = !row.Ticked; Speech.Say(List, row.CanTick ? row.Ticked ? T("chosen") : T("not chosen") : row.Note); e.Handled = true; }
     }
 
     private void List_DoubleClick(object sender, MouseButtonEventArgs e) { if (Similar && e.OriginalSource is not System.Windows.Shapes.Shape) Open_Click(sender, e); }

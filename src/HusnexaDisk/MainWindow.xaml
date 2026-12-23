@@ -15,7 +15,7 @@
       <Image Source="Assets/logo.png" Width="28" Height="28" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="Husnexa Disk"/>
       <TextBlock Text="Husnexa Disk" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,0,0,0"/>
     </StackPanel>
-   <DockPanel Background="{DynamicResource Bg}">
+   <DockPanel x:Name="Body" Background="{DynamicResource Bg}">
     <Border DockPanel.Dock="Top" Height="44" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1">
       <DockPanel Margin="10,0,10,0">
         <Button x:Name="ThemeButton" DockPanel.Dock="Right" Style="{StaticResource Plain}" VerticalAlignment="Center" Click="Theme_Click"/>
@@ -43,8 +43,10 @@
     <DockPanel DockPanel.Dock="Bottom" Height="24" Margin="16,0" LastChildFill="False">
       <TextBlock DockPanel.Dock="Right" VerticalAlignment="Top" FontSize="12"><Hyperlink Foreground="{DynamicResource Text2}" TextDecorations="{x:Null}" Click="Maker_Click"><Run x:Name="Maker"/></Hyperlink></TextBlock>
       <TextBlock x:Name="VersionText" VerticalAlignment="Top" FontSize="12" Foreground="{DynamicResource Text2}"/>
+      <TextBlock VerticalAlignment="Top" FontSize="12" Margin="16,0,0,0"><Hyperlink x:Name="LookLink" Foreground="{DynamicResource Accent}" TextDecorations="{x:Null}" Click="Look_Click"><Run Text="{l:T 'Check for updates'}"/></Hyperlink></TextBlock>
     </DockPanel>
 
+    <l:UpdateBar x:Name="Updates" DockPanel.Dock="Bottom"/>
     <!-- result of the last action, with undo right there -->
     <Border x:Name="Notice" DockPanel.Dock="Bottom" Background="{DynamicResource AccentBg}" Padding="16,8" Visibility="Collapsed">
       <DockPanel>

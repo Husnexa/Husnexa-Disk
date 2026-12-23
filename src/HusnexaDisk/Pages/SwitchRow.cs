@@ -26,5 +26,6 @@ public sealed class SwitchRow(string name, string about, string note, string tip
         }
     }
 
+    public override string ToString() => Speech.Join(Name, State, About, Note);
     public event PropertyChangedEventHandler? PropertyChanged;
 }

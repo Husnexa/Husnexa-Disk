@@ -37,12 +37,12 @@ public sealed class WindowsSettings(RegistryKey user, string notes, int build)
         new(Mark("Show hidden files"), Mark("Folders such as AppData become visible in Explorer."), new(Explorer, "Hidden", 1, 2)),
         new(Mark("Open Explorer at This PC"), Mark("Explorer starts with the drives instead of recent files."), new(Explorer, "LaunchTo", 1, 2)),
         new(Mark("End task in the taskbar"), Mark("Right-click a program that hangs to close it at once. What is not saved in it is lost."), new(Explorer + @"\TaskbarDeveloperSettings", "TaskbarEndTask", 1, 0), 22631),
-        new(Mark("No app suggestions in Start"), Mark("The recommended part of Start shows only your own files and apps."), new(Explorer, "Start_IrisRecommendations", 0, 1), 22621),
-        new(Mark("No offers in Explorer"), Mark("Explorer stops showing notices such as offers for OneDrive."), new(Explorer, "ShowSyncProviderNotifications", 0, 1)),
-        new(Mark("No apps installed unasked"), Mark("Windows stops adding suggested apps from the Store by itself."), new(Content, "SilentInstalledAppsEnabled", 0, 1)),
-        new(Mark("No tips about Windows"), Mark("Notifications with tips and suggestions stop. All others stay."), new(Content, "SubscribedContent-338389Enabled", 0, 1)),
-        new(Mark("No advertising ID"), Mark("Apps can no longer use it to recognise you and choose advertising."), new(@"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0, 1)),
-        new(Mark("No offers from diagnostic data"), Mark("Windows stops using this data to choose tips and advertising for you."), new(@"Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled", 0, 1)),
+        new(Mark("Hide app suggestions in Start"), Mark("The recommended part of Start shows only your own files and apps."), new(Explorer, "Start_IrisRecommendations", 0, 1), 22621),
+        new(Mark("Hide offers in Explorer"), Mark("Explorer stops showing notices such as offers for OneDrive."), new(Explorer, "ShowSyncProviderNotifications", 0, 1)),
+        new(Mark("Block apps installed unasked"), Mark("Windows stops adding suggested apps from the Store by itself."), new(Content, "SilentInstalledAppsEnabled", 0, 1)),
+        new(Mark("Stop tips about Windows"), Mark("Notifications with tips and suggestions stop. All others stay."), new(Content, "SubscribedContent-338389Enabled", 0, 1)),
+        new(Mark("Block the advertising ID"), Mark("Apps can no longer use it to recognise you and choose advertising."), new(@"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0, 1)),
+        new(Mark("Stop offers from diagnostic data"), Mark("Windows stops using this data to choose tips and advertising for you."), new(@"Software\Microsoft\Windows\CurrentVersion\Privacy", "TailoredExperiencesWithDiagnosticDataEnabled", 0, 1)),
     ];
 
     public List<SettingState> Read() =>

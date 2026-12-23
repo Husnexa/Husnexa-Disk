@@ -7,7 +7,7 @@
   <SolidColorBrush x:Key="Text" Color="#0F172A"/>
   <SolidColorBrush x:Key="Text2" Color="#475569"/>
   <SolidColorBrush x:Key="Text3" Color="#5B6B82"/>
-  <SolidColorBrush x:Key="Accent" Color="#0E7490"/>
+  <SolidColorBrush x:Key="Accent" Color="#0C6A84"/>
   <SolidColorBrush x:Key="AccentFill" Color="#0E7490"/>
   <SolidColorBrush x:Key="AccentHover" Color="#155E75"/>
   <SolidColorBrush x:Key="AccentBg" Color="#D5F0F6"/>
@@ -15,4 +15,6 @@
   <SolidColorBrush x:Key="WarnBg" Color="#FEF3C7"/>
   <SolidColorBrush x:Key="Danger" Color="#B91C1C"/>
   <SolidColorBrush x:Key="Good" Color="#047857"/>
+  <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ChosenLine" Color="Transparent"/>
 </ResourceDictionary>

@@ -16,6 +16,7 @@ public partial class BusyWindow : Window
         InitializeComponent();
         FlowDirection = Words.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         SourceInitialized += (_, _) => Look.TitleBar(this);
+        TextSize.Follow(this, Root, 460, 1);
     }
 
     public static TResult Run<TResult>(Window owner, Func<IProgress<double>, CancellationToken, TResult> work)

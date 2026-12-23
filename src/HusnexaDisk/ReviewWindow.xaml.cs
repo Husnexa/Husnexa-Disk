@@ -7,7 +7,10 @@ using static HusnexaDisk.Core.Words;
 
 namespace HusnexaDisk;
 
-public sealed record ReviewRow(string Path, string Size, string Note);
+public sealed record ReviewRow(string Path, string Size, string Note)
+{
+    public override string ToString() => Speech.Join(Path, Size, Note);
+}
 
 /// <summary>The full list before anything is moved, then the progress, then what did not work and why.</summary>
 public partial class ReviewWindow : Window
@@ -33,6 +36,7 @@ public partial class ReviewWindow : Window
         InitializeComponent();
         FlowDirection = Words.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         SourceInitialized += (_, _) => Look.TitleBar(this);
+        TextSize.Follow(this, Root, 690, 370);
 
         var answers = items.ConvertAll(i => session.Guard.CheckName(i.Path));
         int careful = answers.Count(a => a.Verdict == Verdict.Careful);

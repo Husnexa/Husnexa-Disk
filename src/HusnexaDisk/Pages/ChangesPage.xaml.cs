@@ -4,6 +4,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using HusnexaDisk.Core;
+using HusnexaDisk.Core.Explain;
 using HusnexaDisk.Core.Changes;
 using static HusnexaDisk.Core.Words;
 
@@ -18,6 +19,7 @@ public sealed class ChangeRow(ChangeNode node, int depth)
     public bool CanOpen => Node.Children.Count > 0;
 
     public string Name => Ltr(Node.Name);
+    public override string ToString() => Speech.Join(Name, Kind, Change, CanOpen ? IsOpen ? T("open") : T("closed") : "");
     public string Kind => Node.Kind switch { ChangeKind.New => T("new"), ChangeKind.Gone => T("gone"), _ => "" };
     public string Change => Format.Difference(Node.Difference);
     public int Direction => Math.Sign(Node.Difference);
@@ -106,9 +108,12 @@ public partial class ChangesPage : UserControl
         if (i >= 0) Earlier.SelectedIndex = i; else _wanted = since.File;
     }
 
+    private void Choose_Click(object sender, RoutedEventArgs e) => _session.GoTo(Help.None);
+
     private void Tell(string text)
     {
-        Empty.Text = text;
+        EmptyText.Text = text;
+        ChooseButton.Visibility = _session.Scan is null ? Visibility.Visible : Visibility.Collapsed;
         Empty.Visibility = Visibility.Visible;
         Body.Visibility = Visibility.Collapsed;
     }

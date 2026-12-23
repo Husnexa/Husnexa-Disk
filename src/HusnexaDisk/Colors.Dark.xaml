@@ -9,10 +9,12 @@
   <SolidColorBrush x:Key="Text3" Color="#8391A7"/>
   <SolidColorBrush x:Key="Accent" Color="#22D3EE"/>
   <SolidColorBrush x:Key="AccentFill" Color="#0E7490"/>
-  <SolidColorBrush x:Key="AccentHover" Color="#0F87A6"/>
+  <SolidColorBrush x:Key="AccentHover" Color="#0E7F9C"/>
   <SolidColorBrush x:Key="AccentBg" Color="#0A2A33"/>
   <SolidColorBrush x:Key="Warn" Color="#FBBF24"/>
   <SolidColorBrush x:Key="WarnBg" Color="#2C2410"/>
   <SolidColorBrush x:Key="Danger" Color="#F87171"/>
   <SolidColorBrush x:Key="Good" Color="#34D399"/>
+  <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ChosenLine" Color="Transparent"/>
 </ResourceDictionary>

@@ -37,6 +37,7 @@ public sealed class TreeRow(DiskNode node, int depth)
     public Visibility BarVisibility => Node.Parent is null ? Visibility.Collapsed : Visibility.Visible;
     public Visibility ExpanderVisibility => CanOpen ? Visibility.Visible : Visibility.Hidden;
     public double Angle => IsOpen ? 90 : 0;
+    public override string ToString() => Speech.Join(Name, Size, Node.IsFolder ? Format.Files(Node.FileCount) : "", CanOpen ? IsOpen ? T("open") : T("closed") : "");
 }
 
 /// <summary>
