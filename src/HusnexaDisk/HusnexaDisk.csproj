@@ -1,7 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <!-- The release build asks for .NET 10 with this property; TargetFramework itself is not passed on to the restore. -->
+    <AppFramework Condition="'$(AppFramework)' == ''">net8.0-windows</AppFramework>
+    <TargetFramework>$(AppFramework)</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>

@@ -15,7 +15,7 @@ if (-not $Version) { $Version = ([xml](Get-Content $project)).Project.PropertyGr
 
 # Support for .NET 8 has ended, so the exe that carries .NET inside takes .NET 10 where its SDK is installed.
 $inside = @()
-if (dotnet --list-sdks | Where-Object { $_ -match '^10\.' }) { $inside = '-p:TargetFramework=net10.0-windows', '-p:TreatWarningsAsErrors=false' }
+if (dotnet --list-sdks | Where-Object { $_ -match '^10\.' }) { $inside = '-p:AppFramework=net10.0-windows', '-p:TreatWarningsAsErrors=false' }
 dotnet publish $project @inside -c Release -r win-x64 --self-contained true `
     -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
     -p:DebugType=none "-p:Version=$Version" -o (Join-Path $root 'publish') -nologo -v q

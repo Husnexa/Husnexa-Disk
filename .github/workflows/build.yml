@@ -27,6 +27,20 @@ jobs:
       - name: Build app and installer
         shell: pwsh
         run: ./scripts/build.ps1 -Installer
+      - name: Try the finished files
+        shell: powershell
+        timeout-minutes: 8
+        run: |
+          $ErrorActionPreference = 'Stop'
+          .\scripts\try.ps1 (Get-Item dist\HusnexaDisk-Portable-*.exe).FullName
+          $app = "$env:RUNNER_TEMP\installed"
+          $setup = Start-Process (Get-Item dist\HusnexaDisk-Setup-*.exe).FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/CURRENTUSER', "/DIR=$app" -Wait -PassThru
+          if ($setup.ExitCode -ne 0) { throw "Setup ended with $($setup.ExitCode)." }
+          .\scripts\try.ps1 "$app\HusnexaDisk.exe"
+          Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
+          Start-Sleep 3
+          if (Test-Path "$app\HusnexaDisk.exe") { throw 'The app is still there after uninstalling.' }
+          'Setup installs and uninstalls'
       - name: Checksums
         shell: pwsh
         run: Get-ChildItem dist/*.exe | ForEach-Object { "$((Get-FileHash $_).Hash.ToLower())  $($_.Name)" } | Set-Content dist/SHA256SUMS.txt

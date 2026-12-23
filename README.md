@@ -25,7 +25,7 @@ Both files are on the [releases page](https://github.com/Husnexa/Husnexa-Disk/re
 | File | Size | For whom |
 |---|---|---|
 | `HusnexaDisk-Setup` | about 3 MB | Almost everyone. If the PC has no .NET Desktop Runtime (8 or later), the setup gets it from Microsoft once, about 60 MB, and Windows asks for permission. |
-| `HusnexaDisk-Portable` | about 63 MB | PCs without internet, or for a USB stick. Nothing to install, .NET is inside. |
+| `HusnexaDisk-Portable` | about 60 MB | PCs without internet, or for a USB stick. Nothing to install, .NET is inside. |
 
 The app is not code-signed, so SmartScreen may warn at the first start. Every release has a `SHA256SUMS.txt` to check a download against:
 
