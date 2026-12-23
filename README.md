@@ -140,9 +140,9 @@ With the .NET 10 SDK installed, the portable exe is built with .NET 10 inside; r
 
 No account and no telemetry. The only thing the app asks the internet for is its own latest version: once a day it reads the version number of the latest release from GitHub, which like any website sees the address of your connection. Nothing about you or your files is sent, and nothing is downloaded before you click "Update now". Switch it off on the start page with "Look for a new version once a day". The name at the bottom of the window opens the developer's GitHub page in your browser, only when you click it. The undo list, the Windows settings from before you changed them, the free space of each drive once a day (60 days), the last 20 scans of each place (names and sizes of files and folders from 1 MB, for the Changes tab) and the chosen theme and language are kept in `%LOCALAPPDATA%\Husnexa Disk` on your PC. "Forget earlier scans" on the Changes tab removes the scans of the place on the screen.
 
-## Found a problem?
+## Support
 
-[Open an issue](https://github.com/Husnexa/Husnexa-Disk/issues/new/choose) for a fault, an idea or a better translation.
+Questions, problems, ideas or a better translation: email **[support@husnexa.pk](mailto:support@husnexa.pk)** or [open an issue](https://github.com/Husnexa/Husnexa-Disk/issues/new/choose).
 
 ## License
 
