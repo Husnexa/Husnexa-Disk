@@ -12,7 +12,7 @@
 [![Build](https://github.com/Husnexa/Husnexa-Disk/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/Husnexa/Husnexa-Disk/actions/workflows/build.yml)
 [![MIT license](https://img.shields.io/badge/license-MIT-34D399)](LICENSE)
 
-<img src="docs/images/map-dark.png" alt="Folder tree and coloured map of a drive" width="900">
+<img src="docs/images/demo.gif" alt="Husnexa Disk demo: pick a drive, see the map, find duplicates, clean up and undo" width="900">
 
 **[Download for Windows](https://github.com/Husnexa/Husnexa-Disk/releases/latest)** · [What it does](#what-it-does) · [Pictures](#pictures) · [How your files stay safe](#how-your-files-stay-safe) · [Privacy](#privacy) · [What is new](CHANGELOG.md)
 
