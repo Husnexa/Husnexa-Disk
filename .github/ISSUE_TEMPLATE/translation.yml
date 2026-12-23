@@ -1,0 +1,16 @@
+name: Better translation
+description: A text that sounds wrong in your language
+body:
+  - type: input
+    id: language
+    attributes:
+      label: Language
+    validations:
+      required: true
+  - type: textarea
+    id: text
+    attributes:
+      label: The text now, and how it should read
+      description: You can also change the file in src/HusnexaDisk.Core/Languages yourself and open a pull request.
+    validations:
+      required: true

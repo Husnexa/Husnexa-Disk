@@ -1,0 +1,28 @@
+<Window x:Class="HusnexaDisk.ReviewWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:HusnexaDisk"
+        Title="{l:T 'Remove'}" Width="760" Height="560" MinWidth="700" MinHeight="380" WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
+        Background="{DynamicResource Bg}" Foreground="{DynamicResource Text}" FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="13" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+  <DockPanel x:Name="Root" Margin="20,16">
+    <TextBlock x:Name="Heading" DockPanel.Dock="Top" Style="{StaticResource Heading}" TextWrapping="Wrap"/>
+    <TextBlock x:Name="Explain" DockPanel.Dock="Top" Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="0,6,0,0"/>
+    <Border x:Name="Warning" DockPanel.Dock="Top" Background="{DynamicResource WarnBg}" CornerRadius="6" Padding="12,8" Margin="0,12,0,0" Visibility="Collapsed">
+      <TextBlock x:Name="WarningText" Foreground="{DynamicResource Warn}" TextWrapping="Wrap"/>
+    </Border>
+    <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
+      <Button x:Name="Go" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{l:T 'Move to Recycle Bin'}" Margin="8,0,0,0" Click="Go_Click"/>
+      <Button x:Name="Leave" DockPanel.Dock="Right" Content="{l:T 'Cancel'}" IsCancel="True" IsDefault="True" Click="Leave_Click"/>
+      <Button x:Name="Delete" DockPanel.Dock="Left" Content="{l:T 'Delete for good…'}" Foreground="{DynamicResource Warn}" Click="Delete_Click"/>
+      <Button x:Name="Away" DockPanel.Dock="Left" Content="{l:T 'Move to another drive…'}" Margin="8,0,0,0" Visibility="Collapsed" Click="Away_Click"/>
+      <Border/>
+    </DockPanel>
+    <ProgressBar x:Name="Bar" DockPanel.Dock="Bottom" Margin="0,12,0,0" Visibility="Hidden"/>
+    <ListBox x:Name="List" Margin="-6,12,-6,0" AutomationProperties.Name="{l:T 'Everything that will be removed'}">
+      <ListBox.ItemTemplate><DataTemplate>
+        <DockPanel MinHeight="28" ToolTip="{Binding Path}">
+          <TextBlock DockPanel.Dock="Right" Style="{StaticResource Number}" Text="{Binding Size}" Width="80" VerticalAlignment="Center"/>
+          <TextBlock DockPanel.Dock="Right" Text="{Binding Note}" Foreground="{DynamicResource Warn}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+          <TextBlock Text="{Binding Path}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+        </DockPanel>
+      </DataTemplate></ListBox.ItemTemplate>
+    </ListBox>
+  </DockPanel>
+</Window>

@@ -1,0 +1,30 @@
+name: Something does not work
+description: A crash, a wrong number, a text that is hard to understand
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Pictures help. Please cover names of files you do not want to show.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version of Husnexa Disk
+      description: Windows Settings > Apps shows it for the installed app, the file name for the portable one.
+    validations:
+      required: true
+  - type: dropdown
+    id: windows
+    attributes:
+      label: Windows
+      options: [Windows 11, Windows 10]
+    validations:
+      required: true
+  - type: checkboxes
+    id: admin
+    attributes:
+      label: Rights
+      options:
+        - label: The app was running as administrator

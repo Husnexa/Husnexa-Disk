@@ -1,0 +1,57 @@
+<UserControl x:Class="HusnexaDisk.Pages.CleanPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:HusnexaDisk" xmlns:a="clr-namespace:HusnexaDisk" xmlns:p="clr-namespace:HusnexaDisk.Pages">
+  <DockPanel Margin="16,12">
+    <TextBlock x:Name="Found" DockPanel.Dock="Top" Style="{StaticResource Heading}" Text="{l:T 'Files you may not need'}" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <Button x:Name="MoveButton" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{l:T 'Review and remove…'}" IsEnabled="False" Click="Move_Click"/>
+      <TextBlock x:Name="Chosen" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="12,0"/>
+      <Button x:Name="SearchButton" DockPanel.Dock="Left" Content="{l:T 'Look again'}" Click="Search_Click"/>
+      <Button x:Name="EmptyLink" DockPanel.Dock="Right" Style="{StaticResource LinkButton}" Visibility="Collapsed" Click="Empty_Click"/>
+      <TextBlock x:Name="Summary" Style="{StaticResource Quiet}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="12,0,0,0"
+                 Text="{l:T 'Finds temporary files, caches, crash reports, old downloads and traces of your activity. The Windows folder and installed programs are never touched.'}"/>
+    </DockPanel>
+    <ProgressBar x:Name="Bar" DockPanel.Dock="Top" IsIndeterminate="True" Visibility="Collapsed" Margin="0,0,0,8"/>
+    <Border DockPanel.Dock="Bottom" Background="{DynamicResource Panel}" CornerRadius="6" Padding="12,8" Margin="0,8,0,0">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{l:T 'Windows storage settings'}" Margin="16,0,0,0" VerticalAlignment="Center" Click="Windows_Click"/>
+        <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" VerticalAlignment="Center" Text="{l:T 'Leftovers of Windows Update, an earlier Windows and thumbnails are best removed by Windows itself.'}"/>
+      </DockPanel>
+    </Border>
+    <ListBox x:Name="List" AutomationProperties.Name="{l:T 'Files you may not need'}" KeyDown="List_KeyDown">
+      <ListBox.ContextMenu><ContextMenu><MenuItem Header="{l:T 'Show in Explorer'}" Click="Explorer_Click"/></ContextMenu></ListBox.ContextMenu>
+      <ListBox.Resources>
+        <DataTemplate DataType="{x:Type p:PrivacyTitle}">
+          <StackPanel Margin="0,22,0,4">
+            <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Privacy'}"/>
+            <TextBlock Foreground="{DynamicResource Text2}" TextWrapping="Wrap" Margin="0,4,0,0" Text="{l:T 'You choose each kind yourself; nothing is ticked. In the Recycle Bin these files can still be read, so use Delete for good if nobody should see them.'}"/>
+          </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type p:JunkHeader}">
+          <Grid Margin="0,12,0,8">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="86"/></Grid.ColumnDefinitions>
+            <CheckBox IsChecked="{Binding Ticked}" IsThreeState="False" IsEnabled="{Binding CanTick}" VerticalAlignment="Top" Margin="0,2,0,0" AutomationProperties.Name="{Binding Title}"/>
+            <StackPanel Grid.Column="1">
+              <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding Explanation}" Foreground="{DynamicResource Text2}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+              <TextBlock Text="{Binding Notice}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding NoticeVisibility}"/>
+            </StackPanel>
+            <Button Grid.Column="2" Style="{StaticResource LinkButton}" Content="{Binding OpenText}" Click="Open_Click" VerticalAlignment="Top" Margin="12,-4,0,0"/>
+            <TextBlock Grid.Column="3" Style="{StaticResource Number}" FontSize="15" FontWeight="SemiBold" Text="{Binding Size}"/>
+          </Grid>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type a:TickRow}">
+              <Grid Height="40" ToolTip="{Binding Path}" ToolTipService.InitialShowDelay="900">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="90"/><ColumnDefinition Width="86"/></Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{Binding Ticked}" IsEnabled="{Binding CanTick}" AutomationProperties.Name="{Binding Name}"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Folder}" Foreground="{DynamicResource Text3}" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding Note}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" Margin="12,0"/>
+                <TextBlock Grid.Column="3" Style="{StaticResource Number}" Foreground="{DynamicResource Text2}" Text="{Binding Date}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="4" Style="{StaticResource Number}" Text="{Binding Size}" VerticalAlignment="Center"/>
+              </Grid>
+        </DataTemplate>
+      </ListBox.Resources>
+    </ListBox>
+  </DockPanel>
+</UserControl>

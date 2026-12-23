@@ -1,0 +1,63 @@
+<UserControl x:Class="HusnexaDisk.Pages.DuplicatesPage" xmlns:p="clr-namespace:HusnexaDisk.Pages" xmlns:a="clr-namespace:HusnexaDisk" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:HusnexaDisk">
+  <Grid>
+    <TextBlock x:Name="Empty" Style="{StaticResource Quiet}" TextWrapping="Wrap" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{l:T 'Scan a drive or folder on the Map tab first. Then you can look for duplicate files and similar pictures in it.'}"/>
+    <DockPanel x:Name="Body" Margin="16,12" Visibility="Collapsed">
+      <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="32" Margin="-12,0,0,8">
+        <RadioButton x:Name="FileView" Style="{StaticResource Tab}" Content="{l:T 'Equal files'}" IsChecked="True" Checked="View_Checked"/>
+        <RadioButton x:Name="PictureView" Style="{StaticResource Tab}" Content="{l:T 'Similar pictures'}" Checked="View_Checked"/>
+      </StackPanel>
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <Button x:Name="MoveButton" VerticalAlignment="Top" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{l:T 'Remove…'}" IsEnabled="False" Click="Move_Click"/>
+        <TextBlock x:Name="Chosen" DockPanel.Dock="Right" VerticalAlignment="Top" Margin="12,8"/>
+        <WrapPanel>
+        <ComboBox x:Name="PlaceBox" Margin="0,0,8,4" Width="220" AutomationProperties.Name="{l:T 'Where to look'}"/>
+        <ComboBox x:Name="SizeBox" Width="140" Margin="0,0,8,4" AutomationProperties.Name="{l:T 'Smallest size'}"/>
+        <Button x:Name="SearchButton" Margin="0,0,8,4" Content="{l:T 'Find duplicates'}" Click="Search_Click"/>
+        <Button x:Name="TickButton" Content="{l:T 'Tick all but the oldest'}" Margin="0,0,0,4" Click="Tick_Click" Visibility="Collapsed"/>
+        </WrapPanel>
+      </DockPanel>
+      <ProgressBar x:Name="Bar" DockPanel.Dock="Top" Maximum="1" Margin="0,0,0,8" Visibility="Collapsed"/>
+      <TextBlock x:Name="Summary" DockPanel.Dock="Top" Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="0,0,0,8"
+                 />
+      <ListBox x:Name="List" AutomationProperties.Name="{l:T 'Duplicate files'}" KeyDown="List_KeyDown" MouseDoubleClick="List_DoubleClick">
+        <ListBox.ContextMenu><ContextMenu><MenuItem x:Name="OpenItem" Header="{l:T 'Open picture'}" Click="Open_Click"/><MenuItem Header="{l:T 'Show in Explorer'}" Click="Explorer_Click"/></ContextMenu></ListBox.ContextMenu>
+        <ListBox.Resources>
+          <DataTemplate DataType="{x:Type p:GroupRow}">
+            <DockPanel Margin="0,14,0,4">
+              <TextBlock DockPanel.Dock="Right" Text="{Binding Wasted}" Foreground="{DynamicResource Text2}"/>
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+            </DockPanel>
+          </DataTemplate>
+          <DataTemplate DataType="{x:Type p:PictureRow}">
+              <Grid Height="84" ToolTip="{Binding Path}" ToolTipService.InitialShowDelay="900">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition Width="120"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="90"/><ColumnDefinition Width="86"/></Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{Binding Ticked}" IsEnabled="{Binding CanTick}" AutomationProperties.Name="{Binding Name}"/>
+                <Border Grid.Column="1" Width="108" Height="76" HorizontalAlignment="Left" Background="{DynamicResource Panel}"><Image Source="{Binding Thumb}" Stretch="Uniform"/></Border>
+                <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Folder}" Foreground="{DynamicResource Text3}" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Dimensions}" Foreground="{DynamicResource Text2}" FontSize="12" Margin="0,4,0,0"/>
+                </StackPanel>
+                <TextBlock Grid.Column="3" Text="{Binding Note}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" Margin="12,0"/>
+                <TextBlock Grid.Column="4" Style="{StaticResource Number}" Foreground="{DynamicResource Text2}" Text="{Binding Date}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="5" Style="{StaticResource Number}" Text="{Binding Size}" VerticalAlignment="Center"/>
+              </Grid>
+          </DataTemplate>
+          <DataTemplate DataType="{x:Type a:TickRow}">
+              <Grid Height="40" ToolTip="{Binding Path}" ToolTipService.InitialShowDelay="900">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="90"/><ColumnDefinition Width="86"/></Grid.ColumnDefinitions>
+                <CheckBox IsChecked="{Binding Ticked}" IsEnabled="{Binding CanTick}" AutomationProperties.Name="{Binding Name}"/>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                  <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                  <TextBlock Text="{Binding Folder}" Foreground="{DynamicResource Text3}" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+                </StackPanel>
+                <TextBlock Grid.Column="2" Text="{Binding Note}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" Margin="12,0"/>
+                <TextBlock Grid.Column="3" Style="{StaticResource Number}" Foreground="{DynamicResource Text2}" Text="{Binding Date}" VerticalAlignment="Center"/>
+                <TextBlock Grid.Column="4" Style="{StaticResource Number}" Text="{Binding Size}" VerticalAlignment="Center"/>
+              </Grid>
+          </DataTemplate>
+        </ListBox.Resources>
+      </ListBox>
+    </DockPanel>
+  </Grid>
+</UserControl>

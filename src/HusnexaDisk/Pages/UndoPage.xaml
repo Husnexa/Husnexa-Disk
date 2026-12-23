@@ -1,0 +1,29 @@
+<UserControl x:Class="HusnexaDisk.Pages.UndoPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:HusnexaDisk">
+  <DockPanel Margin="16,12">
+    <Border DockPanel.Dock="Top" Background="{DynamicResource Panel}" CornerRadius="6" Padding="16,12" Margin="0,0,0,12">
+      <DockPanel>
+        <Button DockPanel.Dock="Right" Content="{l:T 'Empty Recycle Bin…'}" Margin="8,0,0,0" VerticalAlignment="Center" Click="Empty_Click"/>
+        <Button DockPanel.Dock="Right" Content="{l:T 'Open Recycle Bin'}" VerticalAlignment="Center" Click="Open_Click"/>
+        <StackPanel Margin="0,0,16,0">
+          <TextBlock x:Name="BinText" FontWeight="SemiBold"/>
+          <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="0,2,0,0" Text="{l:T 'Space comes free when the Recycle Bin is emptied. After that, nothing in it can be put back. It holds everything you deleted, not only from this app.'}"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+    <Grid>
+      <TextBlock x:Name="Empty" Style="{StaticResource Quiet}" HorizontalAlignment="Center" VerticalAlignment="Center" Text="{l:T 'Nothing was moved with Husnexa Disk yet.'}"/>
+      <ListBox x:Name="List" AutomationProperties.Name="{l:T 'Earlier moves'}">
+        <ListBox.ItemTemplate><DataTemplate>
+          <DockPanel Margin="0,8" ToolTip="{Binding Paths}">
+            <Button DockPanel.Dock="Right" Content="{l:T 'Put back'}" Visibility="{Binding ButtonVisibility}" Click="Undo_Click" VerticalAlignment="Center"/>
+            <TextBlock DockPanel.Dock="Right" Text="{Binding State}" Foreground="{DynamicResource Text2}" VerticalAlignment="Center" Margin="12,0"/>
+            <StackPanel>
+              <TextBlock Text="{Binding Title}" FontWeight="SemiBold"/>
+              <TextBlock Text="{Binding First}" Foreground="{DynamicResource Text2}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+            </StackPanel>
+          </DockPanel>
+        </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+    </Grid>
+  </DockPanel>
+</UserControl>

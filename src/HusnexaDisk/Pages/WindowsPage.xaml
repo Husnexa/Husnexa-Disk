@@ -1,0 +1,38 @@
+<UserControl x:Class="HusnexaDisk.Pages.WindowsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:HusnexaDisk" xmlns:p="clr-namespace:HusnexaDisk.Pages">
+  <DockPanel Margin="16,8,16,12">
+    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+      <Button x:Name="BackButton" DockPanel.Dock="Right" Content="{l:T 'Put everything back'}" Click="Back_Click" VerticalAlignment="Top" Margin="16,0,0,0"/>
+      <TextBlock x:Name="Summary" Style="{StaticResource Quiet}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+    </DockPanel>
+    <ListBox x:Name="List" AutomationProperties.Name="{l:T 'Windows settings'}" KeyDown="List_KeyDown">
+      <ListBox.Resources>
+        <DataTemplate DataType="{x:Type p:SwitchRow}">
+          <Grid MinHeight="46">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="60"/></Grid.ColumnDefinitions>
+            <CheckBox IsChecked="{Binding On}" IsEnabled="{Binding CanChange}" AutomationProperties.Name="{Binding Name}"/>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,4">
+              <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding About}" Foreground="{DynamicResource Text3}" FontSize="11.5" TextWrapping="Wrap"/>
+            </StackPanel>
+            <TextBlock Grid.Column="2" Text="{Binding State}" TextAlignment="Right" VerticalAlignment="Center"/>
+          </Grid>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type p:RepairTitle}">
+          <StackPanel Margin="0,14,0,6">
+            <TextBlock Text="{l:T 'Repair'}" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="0,2,0,0" Text="{l:T 'These buttons start the repair tools that come with Windows. Nothing starts by itself.'}"/>
+          </StackPanel>
+        </DataTemplate>
+        <DataTemplate DataType="{x:Type p:RepairRow}">
+          <DockPanel MinHeight="52">
+            <Button DockPanel.Dock="Right" Content="{Binding Button}" AutomationProperties.HelpText="{Binding Name}" Click="Repair_Click" VerticalAlignment="Center" Margin="16,0,0,0"/>
+            <StackPanel VerticalAlignment="Center" Margin="0,4">
+              <TextBlock Text="{Binding Name}" TextWrapping="Wrap"/>
+              <TextBlock Text="{Binding About}" Foreground="{DynamicResource Text3}" FontSize="11.5" TextWrapping="Wrap"/>
+            </StackPanel>
+          </DockPanel>
+        </DataTemplate>
+      </ListBox.Resources>
+    </ListBox>
+  </DockPanel>
+</UserControl>

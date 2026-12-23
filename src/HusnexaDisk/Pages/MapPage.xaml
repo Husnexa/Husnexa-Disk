@@ -1,0 +1,166 @@
+<UserControl x:Class="HusnexaDisk.Pages.MapPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:HusnexaDisk" xmlns:c="clr-namespace:HusnexaDisk.Controls">
+  <Grid>
+    <!-- ===== choose ===== -->
+    <ScrollViewer x:Name="StartPanel" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <StackPanel MaxWidth="680" Margin="24,36">
+        <TextBlock Style="{StaticResource Heading}" Text="{l:T 'Which drive is full?'}"/>
+        <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="0,6,0,18"
+                   Text="{l:T 'A scan only reads. Nothing is changed until you choose files and confirm the list.'}"/>
+        <ItemsControl x:Name="Drives" Focusable="False">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate>
+              <Button Click="Drive_Click" Tag="{Binding Path}" Margin="0,0,0,8" Padding="16,12" HorizontalContentAlignment="Stretch"
+                      Background="{DynamicResource Panel}" AutomationProperties.Name="{Binding Spoken}">
+                <StackPanel>
+                  <DockPanel Margin="0,0,0,8">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Free}" Foreground="{DynamicResource Text2}"/>
+                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14"/>
+                  </DockPanel>
+                  <ProgressBar Value="{Binding Percent, Mode=OneWay}" Maximum="100" Height="10"/>
+                  <TextBlock Text="{Binding Note}" Visibility="{Binding NoteVisibility}" Foreground="{DynamicResource Warn}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+          <Button Content="{l:T 'Scan a folder…'}" Click="Folder_Click"/>
+          <TextBlock Style="{StaticResource Quiet}" VerticalAlignment="Center" Margin="12,0,0,0" Text="{l:T 'or drag a folder into this window'}"/>
+        </StackPanel>
+        <CheckBox x:Name="AlertBox" Margin="0,20,0,0" Content="{l:T 'Tell me when a drive is nearly full'}" Checked="Alert_Changed" Unchecked="Alert_Changed"/>
+        <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="26,2,0,0" Text="{l:T 'Looks once each time you sign in to Windows and shows a notification if needed. Nothing keeps running.'}"/>
+        <CheckBox x:Name="MenuBox" Margin="0,14,0,0" Content="{l:T 'Show “Scan with Husnexa Disk” when I right-click a folder or drive'}" Checked="Menu_Changed" Unchecked="Menu_Changed"/>
+        <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="26,2,0,0" Text="{l:T 'On Windows 11 the entry is under “Show more options”.'}"/>
+        <TextBlock x:Name="StartProblem" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="Collapsed"/>
+        <Border x:Name="AdminHint" Margin="0,24,0,0" Padding="16,12" CornerRadius="6" Background="{DynamicResource Panel}">
+          <DockPanel>
+            <Button DockPanel.Dock="Right" Content="{l:T 'Restart as administrator'}" Click="Admin_Click" VerticalAlignment="Center" Margin="16,0,0,0"/>
+            <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" VerticalAlignment="Center"
+                       Text="{l:T 'As administrator, whole NTFS drives are read through their file table. That is faster and also shows folders Windows hides from normal programs.'}"/>
+          </DockPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <!-- ===== scanning ===== -->
+    <StackPanel x:Name="BusyPanel" MaxWidth="560" VerticalAlignment="Center" Margin="24" Visibility="Collapsed">
+      <TextBlock x:Name="BusyTitle" Style="{StaticResource Heading}"/>
+      <ProgressBar x:Name="BusyBar" Maximum="1" Margin="0,18,0,12"/>
+      <TextBlock x:Name="BusyCount" Style="{StaticResource Base}" Typography.NumeralAlignment="Tabular"/>
+      <TextBlock x:Name="BusyWhere" Style="{StaticResource Quiet}" TextTrimming="CharacterEllipsis" Margin="0,4,0,18"/>
+      <Button Content="{l:T 'Cancel'}" HorizontalAlignment="Left" Click="Cancel_Click"/>
+    </StackPanel>
+
+    <!-- ===== result ===== -->
+    <DockPanel x:Name="ResultPanel" Visibility="Collapsed">
+      <DockPanel DockPanel.Dock="Top" Margin="16,10,16,8">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top">
+          <Button x:Name="FastButton" Content="{l:T 'Show everything as administrator'}" Margin="0,0,8,0" Click="Admin_Click"/>
+          <Button Content="{l:T 'Scan again'}" Margin="0,0,8,0" Click="Again_Click"/>
+          <Button Content="{l:T 'Other drive'}" Click="Other_Click"/>
+        </StackPanel>
+        <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock x:Name="Summary" TextWrapping="Wrap"/>
+          <TextBlock x:Name="Grown" TextWrapping="Wrap" Margin="0,3,0,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"><Run x:Name="GrownText" Foreground="{DynamicResource Warn}"/>  <Hyperlink x:Name="GrownLink" Foreground="{DynamicResource Accent}" Click="Grown_Click"><Run Text="{l:T 'See all changes'}"/></Hyperlink></TextBlock>
+        </StackPanel>
+      </DockPanel>
+      <Grid Margin="16,0,16,12">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="440" MinWidth="280"/>
+          <ColumnDefinition Width="12"/>
+          <ColumnDefinition Width="*" MinWidth="260"/>
+        </Grid.ColumnDefinitions>
+
+        <DockPanel>
+          <Grid x:Name="TreeHead" DockPanel.Dock="Top" Margin="7,0,19,4">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="76"/><ColumnDefinition Width="72"/></Grid.ColumnDefinitions>
+            <TextBlock Style="{StaticResource Quiet}" Text="{l:T 'Name'}" Margin="24,0,0,0"/>
+            <TextBlock Grid.Column="1" Style="{StaticResource NumberHead}" Text="{l:T 'On disk'}"/>
+            <TextBlock Grid.Column="2" Style="{StaticResource NumberHead}" Text="{l:T 'Files'}"/>
+          </Grid>
+          <ListBox x:Name="Tree" SelectionChanged="Tree_SelectionChanged" PreviewKeyDown="Tree_KeyDown" MouseDoubleClick="Tree_DoubleClick"
+                   ContextMenuOpening="Tree_ContextMenuOpening" AutomationProperties.Name="{l:T 'Folders, largest first'}">
+            <ListBox.ContextMenu><ContextMenu/></ListBox.ContextMenu>
+            <ListBox.ItemTemplate>
+              <DataTemplate>
+                <Grid Height="26" ToolTip="{Binding Tip}" ToolTipService.InitialShowDelay="900">
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="76"/><ColumnDefinition Width="72"/></Grid.ColumnDefinitions>
+                  <DockPanel Margin="{Binding Indent}">
+                    <Button Style="{StaticResource Plain}" Width="20" MinHeight="22" Padding="0" Focusable="False" Click="Expander_Click"
+                            Visibility="{Binding ExpanderVisibility}" AutomationProperties.Name="{l:T 'Open or close folder'}">
+                      <Path Data="M 0 0 L 4 4 L 0 8" Stroke="{DynamicResource Text2}" StrokeThickness="1.5" RenderTransformOrigin="0.5,0.5" Width="5" Height="9">
+                        <Path.RenderTransform><RotateTransform Angle="{Binding Angle}"/></Path.RenderTransform>
+                      </Path>
+                    </Button>
+                    <TextBlock Text="{Binding Name}" FontWeight="{Binding Weight}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="4,0,8,0"/>
+                  </DockPanel>
+                  <TextBlock Grid.Column="1" Style="{StaticResource Number}" Text="{Binding Size}" VerticalAlignment="Center" Margin="0,0,0,3"/>
+                  <Border Grid.Column="1" Background="{DynamicResource Line}" CornerRadius="1" Width="60" Height="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,2" Visibility="{Binding BarVisibility}">
+                    <Border Background="{DynamicResource Accent}" CornerRadius="1" HorizontalAlignment="Left" Width="{Binding BarWidth}"/>
+                  </Border>
+                  <TextBlock Grid.Column="2" Style="{StaticResource Number}" Foreground="{DynamicResource Text2}" Text="{Binding Count}" VerticalAlignment="Center"/>
+                </Grid>
+              </DataTemplate>
+            </ListBox.ItemTemplate>
+          </ListBox>
+        </DockPanel>
+        <GridSplitter Grid.Column="1" HorizontalAlignment="Stretch" AutomationProperties.Name="{l:T 'Width of the folder list'}"/>
+
+        <DockPanel Grid.Column="2">
+          <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Height="32" Margin="-12,0,0,4">
+            <RadioButton x:Name="WhyView" Style="{StaticResource Tab}" Content="{l:T 'What fills it?'}" IsChecked="True" Checked="Side_Checked"/>
+            <RadioButton x:Name="MapView" Style="{StaticResource Tab}" Content="{l:T 'Map'}" Checked="Side_Checked"/>
+          </StackPanel>
+          <Grid>
+          <ScrollViewer x:Name="WhyPanel" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+            <Border x:Name="FreeUp" Background="{DynamicResource AccentBg}" CornerRadius="6" Padding="16,12" Margin="0,8,12,8" Visibility="Collapsed">
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{l:T 'See the list'}" VerticalAlignment="Center" Margin="16,0,0,0" Click="FreeUp_Click"/>
+                <StackPanel>
+                  <TextBlock x:Name="FreeUpTitle" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+                  <TextBlock Foreground="{DynamicResource Text2}" TextWrapping="Wrap" Margin="0,2,0,0" Text="{l:T 'Old temporary files, crash reports and browser caches. You see the list first, and nothing goes before you confirm it.'}"/>
+                </StackPanel>
+              </DockPanel>
+            </Border>
+            <ItemsControl x:Name="Why" Focusable="False">
+              <ItemsControl.ItemTemplate><DataTemplate>
+                <StackPanel Margin="0,8,12,14">
+                  <DockPanel>
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" FontSize="15" FontWeight="SemiBold" Margin="12,0,0,0"/>
+                    <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                  </DockPanel>
+                  <ProgressBar Value="{Binding Share, Mode=OneTime}" Maximum="1" Height="4" MinHeight="4" Margin="0,6" AutomationProperties.Name="{Binding Title}"/>
+                  <TextBlock Text="{Binding Text}" Foreground="{DynamicResource Text2}" TextWrapping="Wrap"/>
+                  <TextBlock Text="{Binding Mostly}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                  <WrapPanel Margin="0,8,0,0">
+                    <Button Content="{Binding HelpText}" Visibility="{Binding HelpVisibility}" Margin="0,0,8,0" Click="Help_Click"/>
+                    <Button Content="{l:T 'Show on the map'}" Click="Largest_Click"/>
+                  </WrapPanel>
+                </StackPanel>
+              </DataTemplate></ItemsControl.ItemTemplate>
+            </ItemsControl>
+            </StackPanel>
+          </ScrollViewer>
+          <DockPanel x:Name="MapPanel" Visibility="Collapsed" SizeChanged="MapPanel_SizeChanged">
+          <WrapPanel x:Name="Crumbs" DockPanel.Dock="Top" Margin="0,0,0,4"/>
+          <WrapPanel x:Name="Legend" DockPanel.Dock="Bottom" Margin="0,6,0,0"/>
+          <!-- always the same height, so that the map does not jump with each choice -->
+          <TextBlock x:Name="About" DockPanel.Dock="Bottom" Style="{StaticResource Quiet}" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" Margin="0,4,0,0"/>
+          <DockPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" MinHeight="32">
+            <StackPanel x:Name="Actions" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed">
+              <Button Content="{l:T 'Show in Explorer'}" Margin="12,0,8,0" Click="Explorer_Click"/>
+              <Button x:Name="MoveButton" Style="{StaticResource Primary}" Content="{l:T 'Remove…'}" Click="Move_Click" ToolTipService.ShowOnDisabled="True"/>
+            </StackPanel>
+            <TextBlock x:Name="Info" VerticalAlignment="Center" TextWrapping="Wrap" MaxHeight="36" TextTrimming="CharacterEllipsis"/>
+          </DockPanel>
+          <c:MapView x:Name="View" ContextMenuOpening="View_ContextMenuOpening">
+            <c:MapView.ContextMenu><ContextMenu/></c:MapView.ContextMenu>
+          </c:MapView>
+          </DockPanel>
+          </Grid>
+        </DockPanel>
+      </Grid>
+    </DockPanel>
+  </Grid>
+</UserControl>

@@ -1,0 +1,57 @@
+<UserControl x:Class="HusnexaDisk.Pages.AppsPage" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:l="clr-namespace:HusnexaDisk">
+  <Grid Margin="16,8,16,12">
+    <!-- ===== list ===== -->
+    <DockPanel x:Name="ListPanel">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <TextBox x:Name="Search" Width="240" TextChanged="Filter_Changed" AutomationProperties.Name="{l:T 'Search apps'}"/>
+        <ComboBox x:Name="SortBox" Width="190" Margin="8,0" SelectionChanged="Filter_Changed" AutomationProperties.Name="{l:T 'Order'}"/>
+        <TextBlock x:Name="Summary" Style="{StaticResource Quiet}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+      </DockPanel>
+      <ListBox x:Name="List" AutomationProperties.Name="{l:T 'Installed apps'}">
+        <ListBox.ItemTemplate><DataTemplate>
+          <Grid Height="48">
+            <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="100"/><ColumnDefinition Width="90"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+              <TextBlock Text="{Binding About}" Foreground="{DynamicResource Text3}" FontSize="11.5" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+            <TextBlock Grid.Column="1" Style="{StaticResource Number}" Foreground="{DynamicResource Text2}" Text="{Binding Date}" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="2" Style="{StaticResource Number}" Text="{Binding Size}" VerticalAlignment="Center"/>
+            <Button Grid.Column="3" Content="{l:T 'Uninstall…'}" Margin="16,0,0,0" VerticalAlignment="Center" Click="Uninstall_Click" AutomationProperties.HelpText="{Binding Name}"/>
+          </Grid>
+        </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <!-- ===== the app's own uninstaller is open ===== -->
+    <StackPanel x:Name="WaitPanel" MaxWidth="560" VerticalAlignment="Center" Visibility="Collapsed">
+      <TextBlock x:Name="WaitTitle" Style="{StaticResource Heading}" TextWrapping="Wrap"/>
+      <TextBlock x:Name="WaitText" Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="0,8,0,18"/>
+      <Button VerticalAlignment="Top" HorizontalAlignment="Left" Content="{l:T 'Back to the list'}" Click="Back_Click"/>
+    </StackPanel>
+
+    <!-- ===== what it left behind ===== -->
+    <DockPanel x:Name="LeftPanel" Visibility="Collapsed">
+      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+        <Button VerticalAlignment="Top" x:Name="MoveButton" DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="{l:T 'Review and remove…'}" IsEnabled="False" Click="Move_Click"/>
+        <Button VerticalAlignment="Top" DockPanel.Dock="Right" Content="{l:T 'Back to the list'}" Margin="8,0" Click="Back_Click"/>
+        <StackPanel>
+          <TextBlock x:Name="LeftTitle" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"/>
+          <TextBlock x:Name="LeftText" Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+        </StackPanel>
+      </DockPanel>
+      <ListBox x:Name="LeftList" AutomationProperties.Name="{l:T 'Folders left behind'}">
+        <ListBox.ContextMenu><ContextMenu><MenuItem Header="{l:T 'Show in Explorer'}" Click="Explorer_Click"/></ContextMenu></ListBox.ContextMenu>
+        <ListBox.ItemTemplate><DataTemplate>
+          <Grid Height="36">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="30"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="86"/></Grid.ColumnDefinitions>
+            <CheckBox IsChecked="{Binding Ticked}" IsEnabled="{Binding CanTick}" AutomationProperties.Name="{Binding Path}"/>
+            <TextBlock Grid.Column="1" Text="{Binding ShownPath}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="2" Text="{Binding Note}" Foreground="{DynamicResource Text2}" FontSize="12" VerticalAlignment="Center" Margin="12,0"/>
+            <TextBlock Grid.Column="3" Style="{StaticResource Number}" Text="{Binding Size}" VerticalAlignment="Center"/>
+          </Grid>
+        </DataTemplate></ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+  </Grid>
+</UserControl>
