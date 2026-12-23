@@ -1,0 +1,11 @@
+bin/
+obj/
+publish/
+dist/
+.vs/
+*.user
+*.suo
+*.log
+TestResults/
+.unslop-anything/
+.claude/
