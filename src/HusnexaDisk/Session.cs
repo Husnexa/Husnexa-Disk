@@ -58,6 +58,8 @@ public sealed class Session(UndoLog? log = null, SnapshotStore? store = null, Sp
 
     /// <summary>Another list for the sample pictures, so that they never show this PC.</summary>
     internal Func<CancellationToken, List<JunkGroup>>? SampleJunk { get; set; }
+    internal List<string>? SampleCloud { get; set; }
+    public List<string> CloudPlaces() => SampleCloud ?? new Core.Cloud.CloudList().Places();
     public List<JunkGroup> FindJunk(CancellationToken cancel) => SampleJunk is { } sample ? sample(cancel) : new JunkFinder(Guard).Find(cancel);
 
     /// <summary>What the search after a scan found: until something is moved, and not for long, because files change.</summary>
@@ -111,6 +113,7 @@ public sealed class Session(UndoLog? log = null, SnapshotStore? store = null, Sp
 
         var review = new ReviewWindow(this, what, list) { Owner = owner };
         review.ShowDialog();
+        var entry = review.Notes?.Finish();
         if (review.Outcomes is not { } outcomes) return moved;
 
         foreach (var o in outcomes.Where(o => o.Moved)) moved.Add(o.Path);
@@ -119,13 +122,9 @@ public sealed class Session(UndoLog? log = null, SnapshotStore? store = null, Sp
         if (moved.Count > 0 && review.ForGood)
             Moved?.Invoke(T("Deleted {0} ({1}) for good.", Format.Items(moved.Count), Format.Bytes(outcomes.Where(o => o.Moved).Sum(o => o.Bytes))), null);
         else if (moved.Count > 0 && review.Target is { } target)
-            Moved?.Invoke(T("Moved {0} ({1}) to {2}.", Format.Items(moved.Count), Format.Bytes(outcomes.Where(o => o.Moved).Sum(o => o.Bytes)), Ltr(target)), Log.Add(what, outcomes));
+            Moved?.Invoke(T("Moved {0} ({1}) to {2}.", Format.Items(moved.Count), Format.Bytes(outcomes.Where(o => o.Moved).Sum(o => o.Bytes)), Ltr(target)), entry);
         else if (moved.Count > 0)
-        {
-            var entry = Log.Add(what, outcomes);
             Moved?.Invoke(T("Moved {0} ({1}) to the Recycle Bin.", Format.Items(moved.Count), Format.Bytes(entry!.Bytes)), entry);
-        }
-        else if (outcomes.Exists(o => o is { Partial: true, NewPath: not null })) Log.Add(what, outcomes);
         TellUnsaved(owner);
         return moved;
     }

@@ -124,8 +124,9 @@ internal static class Demo
             await Shot(w, folder, "undo-dark");
             await PcShots(w, folder, "");
 
+            session.SampleCloud = [@"C:\Users\Sam\Videos"];
             var review = new ReviewWindow(session, "Large files",
-                [.. LargeFiles.Find(root, 100 * MB).Where(f => !session.Guard.CheckName(f.FullPath).IsBlocked).Take(9).Select(f => new Candidate(f.FullPath, f.Allocated, f))])
+                [.. LargeFiles.Find(root, 100 * MB).Where(f => f.Name is "Linux box.vdi" or "Wedding full cut.mp4" or "ubuntu-24.04-desktop-amd64.iso").Select(f => new Candidate(f.FullPath, f.Allocated, f))])
             { Left = -9000, Top = 0, WindowStartupLocation = WindowStartupLocation.Manual, ShowActivated = false };
             review.Show();
             review.Away.Visibility = Visibility.Visible;

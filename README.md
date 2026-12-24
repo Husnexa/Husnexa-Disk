@@ -30,7 +30,7 @@ Both files are on the [releases page](https://github.com/Husnexa/Husnexa-Disk/re
 The app is not code-signed, so SmartScreen may warn at the first start. Every release has a `SHA256SUMS.txt` to check a download against:
 
 ```powershell
-Get-FileHash .\HusnexaDisk-Setup-1.13.0.exe
+Get-FileHash .\HusnexaDisk-Setup-1.13.1.exe
 ```
 
 ## What it does
@@ -58,7 +58,7 @@ Get-FileHash .\HusnexaDisk-Setup-1.13.0.exe
 - **Start a scan from Explorer:** drag a folder into the window, or switch on "Scan with Husnexa Disk" for the right-click menu of folders and drives (on Windows 11 under "Show more options"). It is off until you want it, and uninstalling takes it away again. Windows does not allow dragging into the app while it runs as administrator.
 - **Back and forward:** two arrows go through the tabs and folders you had open, as in Explorer (Alt+Left and Alt+Right).
 - **Updates:** when a new version is out, the app says so at the bottom of the window. "Update now" fetches it from this project's releases, checks its SHA-256 and opens the new version, both installed and portable.
-- **Undo:** everything the app moved, with a button to put it back, also after a restart.
+- **Undo:** everything the app moved, with a button to put it back, also after a restart. Each item is noted as it goes, so the list is right even when the PC loses power in the middle.
 
 ## Pictures
 
@@ -76,6 +76,8 @@ The pictures show made-up files and apps.
 
 <img src="docs/images/why-dark.png" alt="The largest reasons why the drive is full, with advice">
 
+<img src="docs/images/review-dark.png" alt="The list before anything goes, with a warning about a file in a cloud folder">
+
 <img src="docs/images/similar-dark.png" alt="Similar pictures in groups, all but the best ticked">
 
 <img src="docs/images/changes-dark.png" alt="Changes since an earlier scan, largest first">
@@ -92,11 +94,12 @@ The interface speaks English, Urdu, Arabic, Spanish, Portuguese (Brazil), French
 4. **Duplicates are compared once more** right before they are removed, and the copy that stays is checked too.
 5. **Empty folders are looked into once more** right before they go. If something was saved there in the meantime, the folder stays.
 6. **Moving to another drive copies first.** The copy is read back and compared, and only then the original is removed. If anything goes wrong or changes in between, the original stays. App data is not moved, because the app would not find it any more.
-7. **A scan only reads.**
-8. **Startup programs and menu entries are switched off, never removed**, with the switches Windows has for this.
-9. **Windows settings are noted before they are changed.** Only settings of your own account are offered, none that concern security or updates.
+7. **Files in a cloud folder** (OneDrive, Dropbox, iCloud, Google Drive and similar) are also removed online and from your other devices when you remove them here. The list says so before you confirm.
+8. **A scan only reads.**
+9. **Startup programs and menu entries are switched off, never removed**, with the switches Windows has for this.
+10. **Windows settings are noted before they are changed.** Only settings of your own account are offered, none that concern security or updates.
 
-**Uninstalling is the exception:** the app's own uninstaller removes its files, and Undo cannot bring them back. You are asked before it starts. Leftover folders go to the Recycle Bin like everything else; leftovers in the registry are not touched.
+**Uninstalling is the exception:** the app's own uninstaller removes its files, and Undo cannot bring them back. You are asked before it starts. Leftover folders in your own app data go to the Recycle Bin like everything else. Those in `Program Files` and `ProgramData` are only shown, because the app never touches these places. Leftovers in the registry stay as well.
 
 Deleting for good frees the space at once. Otherwise it comes free when you empty the Recycle Bin. The app never does that by itself; its button opens the normal Windows question.
 
@@ -123,7 +126,7 @@ Needs the [.NET 8 SDK](https://dotnet.microsoft.com/download), and [Inno Setup 6
 ```powershell
 dotnet test                       # engine tests
 .\scripts\build.ps1               # publish\HusnexaDisk.exe, runs without .NET installed
-.\scripts\build.ps1 -Installer    # also dist\HusnexaDisk-Setup-1.13.0.exe and the portable exe
+.\scripts\build.ps1 -Installer    # also dist\HusnexaDisk-Setup-1.13.1.exe and the portable exe
 ```
 
 With the .NET 10 SDK installed, the portable exe is built with .NET 10 inside; releases are made that way.

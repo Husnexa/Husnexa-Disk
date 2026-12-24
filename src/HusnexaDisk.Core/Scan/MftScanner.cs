@@ -35,6 +35,8 @@ public sealed class MftScanner
     private readonly long _mftStart;
     private readonly List<Run> _runs = [];
     private long _mftLength;
+    private const long Largest = 1L << 53; // 8 PB, more than NTFS can hold
+    private readonly long _volumeSize = Largest;
 
     public MftScanner(IVolumeSource volume)
     {
@@ -47,9 +49,10 @@ public sealed class MftScanner
         int perCluster = boot[0x0D];
         _cluster = _sector * (perCluster <= 0x80 ? perCluster : 1 << (256 - perCluster));
         int rec = (sbyte)boot[0x40];
+        if (I64(boot, 0x28) is > 0 and var sectors && sectors < Largest / 4096) _volumeSize = sectors * _sector;
         _recordSize = rec > 0 ? rec * _cluster : 1 << -rec;
         _mftStart = I64(boot, 0x30) * _cluster;
-        if (_sector is < 512 or > 4096 || _cluster < _sector || _recordSize is < 512 or > 65536)
+        if (_mftStart < 0 || _sector is < 512 or > 4096 || _cluster < _sector || _recordSize is < 512 or > 65536)
             throw new InvalidDataException("The NTFS start sector has values this version does not know.");
         ReadMftLayout();
     }
@@ -234,6 +237,9 @@ public sealed class MftScanner
         return true;
     }
 
+    /// <summary>A damaged record can claim any size. One that cannot be true counts as nothing.</summary>
+    private static long Sane(long bytes, long most) => bytes >= 0 && bytes <= most ? bytes : 0;
+
     private Chunk Parse(byte[] buffer, int first, int count, Rec[] records, ScanProgress progress)
     {
         var chunk = new Chunk();
@@ -270,9 +276,9 @@ public sealed class MftScanner
                         if (a.NameLength == 0) size += a.Value.Length;
                         break;
                     case 0x80 when I64(a.Data, 0x10) == 0:
-                        if (a.NameLength == 0) size += I64(a.Data, 0x30);
+                        if (a.NameLength == 0) size += Sane(I64(a.Data, 0x30), Largest);
                         bool holes = (U16(a.Data, 0x0C) & 0x8001) != 0 && a.Data.Length >= 0x48;
-                        allocated += I64(a.Data, holes ? 0x40 : 0x28);
+                        allocated += Sane(I64(a.Data, holes ? 0x40 : 0x28), _volumeSize);
                         break;
                     case 0xC0 when !a.NonResident && a.Value.Length >= 4:
                         tag = U32(a.Value, 0);

@@ -27,8 +27,7 @@ public static class DiskScanner
                 var fast = new MftScanner(volume).Scan(path, progress, cancel);
                 return new ScanResult(fast, true, clock.Elapsed, 0, null);
             }
-            catch (Exception e) when (e is IOException or InvalidDataException or Win32Exception
-                or UnauthorizedAccessException or OverflowException or AggregateException)
+            catch (Exception e) when (e is not OperationCanceledException) // a damaged file table can go wrong in any way
             {
                 problem = e.Message;
                 progress.Reset();

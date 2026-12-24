@@ -48,6 +48,26 @@ public sealed class CloudList(RegistryKey user, RegistryKey machine, string user
         return places;
     }
 
+    /// <summary>Everything a cloud service keeps in step with the cloud: its folders, and the drive of Google Drive.</summary>
+    public List<string> Places()
+    {
+        var places = Folders().ConvertAll(f => f.Path);
+        foreach (var d in DriveInfo.GetDrives())
+        {
+            try { if (d.DriveType is not DriveType.Network && d.IsReady && d.VolumeLabel.StartsWith("Google Drive", StringComparison.OrdinalIgnoreCase)) places.Add(d.Name); }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* drive went away */ }
+        }
+        return places;
+    }
+
+    /// <summary>Is it in one of these places, or does it hold one of them?</summary>
+    public static bool Touches(string path, IEnumerable<string> places)
+    {
+        string own = path.TrimEnd('\\') + "\\";
+        return places.Any(p => p.TrimEnd('\\') + "\\" is var place
+            && (own.StartsWith(place, StringComparison.OrdinalIgnoreCase) || place.StartsWith(own, StringComparison.OrdinalIgnoreCase)));
+    }
+
     /// <summary>Every cloud folder once, also when Windows and the service itself both name it.</summary>
     internal List<(string Name, string Path)> Folders()
     {

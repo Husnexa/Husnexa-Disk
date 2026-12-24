@@ -161,7 +161,10 @@ public class PcTests
         Assert.InRange(load.MemoryUsed, 1, load.MemoryTotal);
         Assert.InRange(load.Gpu ?? 0, 0, 100);
         Assert.Contains(load.Processes, p => p.Memory > 0 && p.Name.Length > 0);
-        Assert.InRange(load.Processes.Sum(p => p.Cpu), 0, 130);
+        // One reading can be far too high while programs start and end on a busy PC, so a wrong sum has to stay wrong.
+        double Sum() => load.Processes.Sum(p => p.Cpu);
+        for (int i = 0; i < 5 && Sum() > 130; i++) { Thread.Sleep(600); load = s.Sample(); }
+        Assert.InRange(Sum(), 0, 130);
         var d = load.Details;
         Assert.NotEmpty(d.Processor);
         Assert.InRange(d.Gigahertz ?? 1, 0.1, 9);

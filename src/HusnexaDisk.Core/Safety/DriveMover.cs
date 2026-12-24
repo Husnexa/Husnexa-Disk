@@ -38,7 +38,8 @@ public sealed class DriveMover(SafetyGuard guard)
     }
 
     /// <param name="progress">From 0 to 1.</param>
-    public Task<List<MoveOutcome>> MoveAsync(IReadOnlyList<MoveRequest> items, string target, IProgress<double>? progress, CancellationToken cancel) => Task.Run(() =>
+    /// <param name="note">Told as soon as a copy is complete, before its original goes.</param>
+    public Task<List<MoveOutcome>> MoveAsync(IReadOnlyList<MoveRequest> items, string target, IProgress<double>? progress, CancellationToken cancel, Action<MoveOutcome>? note = null) => Task.Run(() =>
     {
         var results = new List<MoveOutcome>(items.Count);
         double all = Math.Max(1, items.Sum(i => (double)i.Bytes)), before = 0;
@@ -52,7 +53,8 @@ public sealed class DriveMover(SafetyGuard guard)
             {
                 double start = before;
                 place = FreeName(target, Path.GetFileName(Path.TrimEndingDirectorySeparator(item.Path)));
-                problem = MoveOne(item.Path, place, f => progress?.Report((start + f * item.Bytes) / all), cancel, out copied);
+                problem = MoveOne(item.Path, place, f => progress?.Report((start + f * item.Bytes) / all), cancel, out copied,
+                    () => note?.Invoke(new(item.Path, item.Bytes, null, null, place)));
             }
             results.Add(new(item.Path, item.Bytes, null, problem, copied ? place : null, copied && problem is not null));
             before += item.Bytes;
@@ -79,7 +81,7 @@ public sealed class DriveMover(SafetyGuard guard)
 
     private sealed record Source(FileInfo File, string Copy, long Length, DateTime Written);
 
-    private string? MoveOne(string path, string destination, Action<double> progress, CancellationToken cancel, out bool copied)
+    private string? MoveOne(string path, string destination, Action<double> progress, CancellationToken cancel, out bool copied, Action? note = null)
     {
         copied = false;
         var answer = guard.Check(path);
@@ -137,6 +139,7 @@ public sealed class DriveMover(SafetyGuard guard)
 
         // From here on the copy is complete and stays, whatever happens to the original.
         copied = true;
+        note?.Invoke();
         foreach (var (from, to) in Enumerable.Reverse(folders)) KeepDates(from, to);
         foreach (var f in files) problem = Delete(f.File) ?? problem;
         foreach (var (from, _) in Enumerable.Reverse(folders)) if (problem is null) problem = Delete(from);

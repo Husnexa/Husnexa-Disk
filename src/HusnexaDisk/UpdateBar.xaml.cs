@@ -121,7 +121,7 @@ public partial class UpdateBar : UserControl
     private static void RunSetup(string setup)
     {
         string folder = Path.GetDirectoryName(Exe)!;
-        bool everybody = folder.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) + @"\", StringComparison.OrdinalIgnoreCase);
+        bool everybody = Updater.IsForEverybody(folder, Microsoft.Win32.Registry.LocalMachine);
         string quiet = "/SILENT";
 #if DEBUG
         if (UpdateTrial.Folder is not null) quiet = "/VERYSILENT";

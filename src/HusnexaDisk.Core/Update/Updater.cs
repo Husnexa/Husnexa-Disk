@@ -2,6 +2,7 @@ using System.Net.Http;
 using System.Security.Cryptography;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using Microsoft.Win32;
 using static HusnexaDisk.Core.Words;
 
 namespace HusnexaDisk.Core.Update;
@@ -50,6 +51,14 @@ public sealed partial class Updater(string folder, Version now, HttpMessageHandl
 
     /// <summary>The setup leaves its uninstaller beside the app; without it, this is the portable exe.</summary>
     public static bool IsInstalled(string exe) => File.Exists(Path.Combine(Path.GetDirectoryName(exe)!, "unins000.exe"));
+
+    /// <summary>Set up for all users of the PC? The setup notes that for the machine, wherever the folder is.</summary>
+    public static bool IsForEverybody(string folder, RegistryKey machine)
+    {
+        if (folder.StartsWith(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles) + @"\", StringComparison.OrdinalIgnoreCase)) return true;
+        using var key = machine.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Uninstall\{7D2C1E5B-3A64-4F0E-9B57-6C1D8F20A9E3}_is1");
+        return key?.GetValue("InstallLocation") is string place && Path.TrimEndingDirectorySeparator(place).Equals(Path.TrimEndingDirectorySeparator(folder), StringComparison.OrdinalIgnoreCase);
+    }
 
     /// <summary>null when nothing newer is there. Throws when GitHub cannot be reached.</summary>
     public async Task<NewVersion?> LookAsync(bool installed, CancellationToken stop = default)

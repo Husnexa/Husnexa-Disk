@@ -45,18 +45,45 @@ public sealed class UndoLog
             // Keep the damaged file for a look instead of writing over it.
             try { File.Move(_file, _file + ".damaged", true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
         }
+        TakeInNotes();
     }
+
+    /// <summary>What was moved before the app or the PC stopped in the middle.</summary>
+    private void TakeInNotes()
+    {
+        try
+        {
+            if (!Directory.Exists(Path.GetDirectoryName(_file))) return;
+            foreach (string notes in Directory.GetFiles(Path.GetDirectoryName(_file)!, Path.GetFileName(_file) + ".*.part"))
+            {
+                if (UndoNotes.Read(notes) is not { } entry) continue;
+                if (entry.Items.Count > 0) Add(entry);
+                if (entry.Items.Count == 0 || Unsaved is null) UndoNotes.Remove(notes);
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { /* next time */ }
+    }
+
+    /// <summary>For one run: every item is noted as soon as it is gone.</summary>
+    public UndoNotes Begin(string what) => new(this, $"{_file}.{Guid.NewGuid():N}.part", what);
+
+    // A copy that is complete is noted as well, even when a part of the original could not be removed.
+    internal static UndoItem? ItemOf(MoveOutcome o) => o.Moved || o is { Partial: true, NewPath: not null }
+        ? new() { Path = o.Path, BinPath = o.BinPath, MovedTo = o.NewPath, Bytes = o.Bytes } : null;
 
     public UndoEntry? Add(string what, IEnumerable<MoveOutcome> outcomes)
     {
-        // A copy that is complete is noted as well, even when a part of the original could not be removed.
-        var items = outcomes.Where(o => o.Moved || o is { Partial: true, NewPath: not null })
-            .Select(o => new UndoItem { Path = o.Path, BinPath = o.BinPath, MovedTo = o.NewPath, Bytes = o.Bytes }).ToList();
+        var items = outcomes.Select(ItemOf).OfType<UndoItem>().ToList();
         if (items.Count == 0) return null;
         var entry = new UndoEntry { Time = DateTime.Now, What = what, Items = items };
+        Add(entry);
+        return entry;
+    }
+
+    internal void Add(UndoEntry entry)
+    {
         Entries.Insert(0, entry);
         Save();
-        return entry;
     }
 
     /// <summary>Puts an entry back. Returns what could not be restored, with the reason.</summary>
@@ -128,7 +155,7 @@ public sealed class UndoLog
             if (!own.TryGetValue(Key(e), out var mine)) { Entries.Add(e); continue; }
             foreach (var (a, b) in mine.Items.Zip(e.Items)) a.Restored |= b.Restored;
         }
-        Entries = [.. Entries.OrderByDescending(e => e.Time).Take(Keep)];
+        Entries = [.. Entries.DistinctBy(Key).OrderByDescending(e => e.Time).Take(Keep)];
     }
 
     /// <summary>One window at a time. A file and not a mutex, because one of them may run as administrator.</summary>

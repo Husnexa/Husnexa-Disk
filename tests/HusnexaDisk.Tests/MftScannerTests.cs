@@ -82,6 +82,18 @@ public class MftScannerTests
     }
 
     [Fact]
+    public void A_damaged_size_counts_as_nothing()
+    {
+        var disk = new FakeNtfs();
+        disk.Add(30, false, Name(5, "good.bin"), Data(8192));
+        disk.Add(31, false, Name(5, "negative.bin"), NonResident(0x80, -5, long.MinValue, [(300, 2)]));
+        disk.Add(32, false, Name(5, "endless.bin"), NonResident(0x80, long.MaxValue, long.MaxValue, [(300, 2)]));
+        var root = Scan(disk);
+        Assert.True(root.Size is > 0 and < 1 << 20 && root.Allocated is > 0 and < 1 << 20);
+        Assert.Equal((0, 0), (Find(root, "endless.bin")!.Size, Find(root, "negative.bin")!.Allocated));
+    }
+
+    [Fact]
     public void Joins_a_file_that_continues_in_a_second_record()
     {
         var disk = new FakeNtfs();

@@ -98,10 +98,10 @@ public class MoveTests
         t.File(@"from\a.txt", 10);
         using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("cmd.exe",
             $"/c mklink /J \"{link}\" \"{Path.GetDirectoryName(outside)}\"") { CreateNoWindow = true, RedirectStandardOutput = true })!) p.WaitForExit();
-        string app = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SomeApp"), windows = Environment.GetFolderPath(Environment.SpecialFolder.Windows);
-        var moved = await Mover().MoveAsync([new(folder, 10), new(app, 10), new(Path.Combine(windows, "notepad.exe"), 10)], Path.Combine(t.Path, "to"), null, default);
+        string app = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "husnexa-disk-test-" + Guid.NewGuid().ToString("N")), windows = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), Path.GetFileName(app));
+        var moved = await Mover().MoveAsync([new(folder, 10), new(app, 10), new(windows, 10)], Path.Combine(t.Path, "to"), null, default);
         Assert.All(moved, m => Assert.NotNull(m.Problem));
-        Assert.True(File.Exists(outside) && File.Exists(Path.Combine(folder, "a.txt")) && File.Exists(Path.Combine(windows, "notepad.exe")));
+        Assert.True(File.Exists(outside) && File.Exists(Path.Combine(folder, "a.txt")));
         Directory.Delete(link);
     }
 

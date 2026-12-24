@@ -187,9 +187,10 @@ public partial class MapPage : UserControl
             }));
         }
         catch (OperationCanceledException) { _path = _session.Scan?.Root.Name ?? _path; ShowOnly(_session.Scan is null ? StartPanel : ResultPanel); }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
+        catch (Exception e)
         {
-            StartProblem.Text = e.Message;
+            StartProblem.Text = e is OutOfMemoryException or AggregateException { InnerException: OutOfMemoryException }
+                ? T("This PC has too little free memory for so many files. Close other programs or scan a single folder.") : e.Message;
             StartProblem.Visibility = Visibility.Visible;
             ShowOnly(StartPanel);
         }

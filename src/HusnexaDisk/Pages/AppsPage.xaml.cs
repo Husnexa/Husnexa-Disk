@@ -6,6 +6,7 @@ using System.Windows.Threading;
 using HusnexaDisk.Core;
 using HusnexaDisk.Core.Apps;
 using HusnexaDisk.Core.Clean;
+using HusnexaDisk.Core.Safety;
 using static HusnexaDisk.Core.Words;
 
 namespace HusnexaDisk.Pages;
@@ -118,9 +119,13 @@ public partial class AppsPage : UserControl
         ShowLeft(app, left);
     }
 
+    /// <summary>The app never touches the folders of installed programs, also not when one of them was forgotten there.</summary>
+    private SafetyAnswer Answer(string path) => _session.Guard.CheckName(path) is { IsBlocked: false } free ? free
+        : new(Verdict.Blocked, T("Protected place: only you can remove it, in Explorer"));
+
     internal void ShowLeft(InstalledApp app, List<JunkItem> items)
     {
-        _left = items.ConvertAll(i => new TickRow(i.Path, i.Bytes, i.Modified, _session.Guard.CheckName(i.Path)));
+        _left = items.ConvertAll(i => new TickRow(i.Path, i.Bytes, i.Modified, Answer(i.Path)));
         foreach (var r in _left) r.PropertyChanged += (_, _) => Count();
         LeftList.ItemsSource = _left;
         LeftTitle.Text = items.Count == 0 ? T("{0} is gone and left no folders behind", app.Name) : T("{0} is gone but left folders behind", app.Name);

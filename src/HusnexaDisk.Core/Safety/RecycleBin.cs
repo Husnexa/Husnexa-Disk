@@ -22,12 +22,12 @@ public sealed record MoveOutcome(string Path, long Bytes, string? BinPath, strin
 /// </summary>
 public sealed class RecycleBin(SafetyGuard guard)
 {
-    public Task<List<MoveOutcome>> MoveAsync(IReadOnlyList<MoveRequest> items, IProgress<int>? progress, CancellationToken cancel)
+    public Task<List<MoveOutcome>> MoveAsync(IReadOnlyList<MoveRequest> items, IProgress<int>? progress, CancellationToken cancel, Action<MoveOutcome>? note = null)
     {
         var done = new TaskCompletionSource<List<MoveOutcome>>(TaskCreationOptions.RunContinuationsAsynchronously);
         var thread = new Thread(() =>
         {
-            try { done.SetResult(Move(items, progress, cancel)); }
+            try { done.SetResult(Move(items, progress, cancel, note)); }
             catch (Exception e) { done.SetException(e); }
         }) { IsBackground = true, Name = "Recycle Bin" };
         thread.SetApartmentState(ApartmentState.STA); // the Windows shell asks for this
@@ -35,7 +35,7 @@ public sealed class RecycleBin(SafetyGuard guard)
         return done.Task;
     }
 
-    private List<MoveOutcome> Move(IReadOnlyList<MoveRequest> items, IProgress<int>? progress, CancellationToken cancel)
+    private List<MoveOutcome> Move(IReadOnlyList<MoveRequest> items, IProgress<int>? progress, CancellationToken cancel, Action<MoveOutcome>? note)
     {
         var results = new List<MoveOutcome>(items.Count);
         var room = new Dictionary<char, long>();
@@ -43,7 +43,7 @@ public sealed class RecycleBin(SafetyGuard guard)
         {
             var item = items[i];
             if (cancel.IsCancellationRequested) results.Add(new(item.Path, item.Bytes, null, T("Stopped before this item")));
-            else results.Add(MoveOne(item, room));
+            else { results.Add(MoveOne(item, room)); note?.Invoke(results[^1]); }
             progress?.Report(i + 1);
         }
         SHUpdateRecycleBinIcon();

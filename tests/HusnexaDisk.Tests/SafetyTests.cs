@@ -119,11 +119,11 @@ public class SafetyTests
         string busy = t.File("busy.bin", 100);
         using var hold = new FileStream(busy, FileMode.Open, FileAccess.Read, FileShare.None);
         var results = await new RecycleBin(_guard).MoveAsync(
-            [new(busy, 100), new(@"C:\Windows\notepad.exe", 1), new(Path.Combine(t.Path, "gone"), 1)], null, default);
+            [new(busy, 100), new(@"C:\Windows\husnexa-disk-test-" + Guid.NewGuid().ToString("N"), 1), new(Path.Combine(t.Path, "gone"), 1)], null, default);
         Assert.Equal("In use by another program", results[0].Problem);
         Assert.StartsWith("Protected", results[1].Problem);
         Assert.NotNull(results[2].Problem);
-        Assert.True(File.Exists(busy) && File.Exists(@"C:\Windows\notepad.exe"));
+        Assert.True(File.Exists(busy));
     }
 
     [Theory]

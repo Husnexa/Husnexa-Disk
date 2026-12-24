@@ -1,5 +1,13 @@
 # Changes
 
+## 1.13.1
+
+- Undo keeps every item that was moved, also when the PC loses power or the app is ended in the middle.
+- Before files of a cloud folder are removed, the list says that this also removes them online and from your other devices.
+- As administrator, a drive with a damaged file table is now always scanned folder by folder instead of stopping with an error, and sizes that cannot be true are left out. Too little memory is said in plain words.
+- After uninstalling an app, folders it left in protected places say that only you can remove them, in Explorer.
+- An app that was set up for all users outside Program Files updates for all users.
+
 ## 1.13.0
 
 - The app updates itself: once a day it asks GitHub for the latest version and offers it at the bottom of the window. "Update now" fetches it, checks its SHA-256 and opens the new version. It can be switched off on the start page. Version 1.12.6 cannot do this yet and has to be replaced by hand once.

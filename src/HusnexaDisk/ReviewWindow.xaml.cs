@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.IO;
 using System.Windows;
 using HusnexaDisk.Core;
+using HusnexaDisk.Core.Cloud;
 using HusnexaDisk.Core.Safety;
 using static HusnexaDisk.Core.Words;
 
@@ -18,7 +19,11 @@ public partial class ReviewWindow : Window
     private const string CleanUp = "Clean up";
     private readonly Session _session;
     private readonly List<Candidate> _items;
+    private readonly string _what;
     private CancellationTokenSource? _running;
+
+    /// <summary>What was moved so far; also there when something went wrong in the middle.</summary>
+    internal UndoNotes? Notes { get; private set; }
 
     /// <summary>null until the user has confirmed.</summary>
     public List<MoveOutcome>? Outcomes { get; private set; }
@@ -33,6 +38,7 @@ public partial class ReviewWindow : Window
     {
         _session = session;
         _items = items;
+        _what = what;
         InitializeComponent();
         FlowDirection = Words.IsRtl ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         SourceInitialized += (_, _) => Look.TitleBar(this);
@@ -42,16 +48,21 @@ public partial class ReviewWindow : Window
         int careful = answers.Count(a => a.Verdict == Verdict.Careful);
         Heading.Text = T("Remove {0} ({1})?", Format.Items(items.Count), Format.Bytes(items.Sum(i => i.Bytes)));
         Explain.Text = T("From the Recycle Bin you can put them back on the Undo tab until it is emptied. What is deleted for good cannot come back.");
+        var cloud = session.CloudPlaces();
+        bool[] synced = [.. items.Select(i => CloudList.Touches(i.Path, cloud))];
+        var warnings = new List<string>();
+        if (synced.Count(s => s) is > 0 and var inCloud)
+            warnings.Add(inCloud == 1 ? T("One item is in a cloud folder. Removing it here also removes it online and from your other devices.")
+                : T("{0} are in cloud folders. Removing them here also removes them online and from your other devices.", Format.Items(inCloud)));
         if (careful > 0 && what != CleanUp)
-        {
-            Warning.Visibility = Visibility.Visible;
-            WarningText.Text = careful == 1 ? T("One item belongs to an app on this PC. The app may lose settings or have to load data again.")
-                : T("{0} belong to apps on this PC. The apps may lose settings or have to load data again.", Format.Items(careful));
-        }
+            warnings.Add(careful == 1 ? T("One item belongs to an app on this PC. The app may lose settings or have to load data again.")
+                : T("{0} belong to apps on this PC. The apps may lose settings or have to load data again.", Format.Items(careful)));
+        WarningText.Text = string.Join("\n", warnings);
+        if (warnings.Count > 0) Warning.Visibility = Visibility.Visible;
         // The user's own files can live elsewhere; leftovers and second copies are not worth the room.
         if (what is ("Large files" or "Chosen on the map" or "Similar pictures") && HasOtherDrive(items)) Away.Visibility = Visibility.Visible;
-        List.ItemsSource = items.Zip(answers).Select(x => new ReviewRow(Ltr(x.First.Path), Format.Bytes(x.First.Bytes),
-            x.Second.IsBlocked ? T("Protected, stays") : x.Second.Verdict == Verdict.Careful && what != CleanUp ? T("App data") : "")).ToList();
+        List.ItemsSource = items.Zip(answers, synced).Select(x => new ReviewRow(Ltr(x.First.Path), Format.Bytes(x.First.Bytes),
+            x.Second.IsBlocked ? T("Protected, stays") : x.Second.Verdict == Verdict.Careful && what != CleanUp ? T("App data") : x.Third ? T("Cloud folder") : "")).ToList();
     }
 
     private static bool HasOtherDrive(List<Candidate> items) => DriveInfo.GetDrives().Any(d => d.DriveType is (DriveType.Fixed or DriveType.Removable) && d.IsReady
@@ -90,11 +101,12 @@ public partial class ReviewWindow : Window
         Bar.Visibility = Visibility.Visible;
         var progress = new Progress<int>(n => Bar.Value = n);
         var requests = _items.ConvertAll(i => new MoveRequest(i.Path, i.Bytes, i.MustBeEmpty));
+        if (!forGood) Notes = _session.Log.Begin(_what);
         try
         {
-            Outcomes = await (Target is not null ? new DriveMover(_session.Guard).MoveAsync(requests, Target, new Progress<double>(p => Bar.Value = p), _running.Token)
+            Outcomes = await (Target is not null ? new DriveMover(_session.Guard).MoveAsync(requests, Target, new Progress<double>(p => Bar.Value = p), _running.Token, Notes!.Add)
                 : forGood ? new PermanentDelete(_session.Guard).DeleteAsync(requests, progress, _running.Token)
-                : _session.Bin.MoveAsync(requests, progress, _running.Token));
+                : _session.Bin.MoveAsync(requests, progress, _running.Token, Notes!.Add));
         }
         finally { _running.Dispose(); _running = null; }
 
