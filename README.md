@@ -147,6 +147,8 @@ No account and no telemetry. The only thing the app asks the internet for is its
 
 Questions, problems, ideas or a better translation: email **[support@husnexa.pk](mailto:support@husnexa.pk)** or [open an issue](https://github.com/Husnexa/Husnexa-Disk/issues/new/choose).
 
+Website: **[husnexa.pk/apps/disk](https://husnexa.pk/apps/disk/)**
+
 ## License
 
 [MIT](LICENSE) © M. Husnan (Husnexa)
