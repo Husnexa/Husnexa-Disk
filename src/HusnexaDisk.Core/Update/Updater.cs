@@ -16,7 +16,7 @@ public sealed record NewVersion(Version Version, string File, string Sha256, lon
 }
 
 /// <summary>What is remembered between two starts.</summary>
-public sealed record UpdateSettings(bool Automatic = true, DateTime LastLook = default, string LastRun = "");
+public sealed record UpdateSettings(bool Automatic = true, string LastRun = "");
 
 /// <summary>
 /// Asks GitHub for the latest version, fetches its file and checks it. Only files of this project's own releases
@@ -47,8 +47,6 @@ public sealed partial class Updater(string folder, Version now, HttpMessageHandl
         }
     }
 
-    public bool IsDue(DateTime time) => Settings is { Automatic: true } s && (time - s.LastLook).Duration() > TimeSpan.FromHours(20);
-
     /// <summary>The setup leaves its uninstaller beside the app; without it, this is the portable exe.</summary>
     public static bool IsInstalled(string exe) => File.Exists(Path.Combine(Path.GetDirectoryName(exe)!, "unins000.exe"));
 
@@ -66,7 +64,6 @@ public sealed partial class Updater(string folder, Version now, HttpMessageHandl
         using var web = Web(TimeSpan.FromSeconds(20));
         web.MaxResponseContentBufferSize = 4 << 20;
         string answer = await web.GetStringAsync(Latest, stop).ConfigureAwait(false);
-        Settings = Settings with { LastLook = DateTime.UtcNow };
         return Read(answer, now, installed);
     }
 

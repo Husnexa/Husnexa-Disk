@@ -31,7 +31,7 @@
         <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="26,2,0,0" Text="{l:T 'Looks once each time you sign in to Windows and shows a notification if needed. Nothing keeps running.'}"/>
         <CheckBox x:Name="MenuBox" Margin="0,14,0,0" Content="{l:T 'Show “Scan with Husnexa Disk” when I right-click a folder or drive'}" Checked="Menu_Changed" Unchecked="Menu_Changed"/>
         <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="26,2,0,0" Text="{l:T 'On Windows 11 the entry is under “Show more options”.'}"/>
-        <CheckBox x:Name="UpdateBox" Margin="0,14,0,0" Content="{l:T 'Look for a new version once a day'}" Checked="Update_Changed" Unchecked="Update_Changed"/>
+        <CheckBox x:Name="UpdateBox" Margin="0,14,0,0" Content="{l:T 'Look for new versions automatically'}" Checked="Update_Changed" Unchecked="Update_Changed"/>
         <TextBlock Style="{StaticResource Quiet}" TextWrapping="Wrap" Margin="26,2,0,0" Text="{l:T 'The app asks GitHub for the latest version number and updates only when you click. Nothing about you or your files is sent.'}"/>
         <TextBlock x:Name="StartProblem" Foreground="{DynamicResource Danger}" TextWrapping="Wrap" Margin="0,14,0,0" Visibility="Collapsed"/>
         <Border x:Name="AdminHint" Margin="0,24,0,0" Padding="16,12" CornerRadius="6" Background="{DynamicResource Panel}">

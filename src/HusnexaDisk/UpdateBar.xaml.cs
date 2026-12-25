@@ -28,24 +28,39 @@ public partial class UpdateBar : UserControl
         if (session.Found is not null) Offer();
     }
 
-    /// <summary>Once after the start: cleans up after the last update and looks for the next one when a day has passed.</summary>
+    /// <summary>Once after the start: cleans up after the last update and looks for the next one, so that a new version is seen at every start until it is there.</summary>
     internal async Task StartAsync()
     {
         var updater = _session!.Updater;
         string now = Now.ToString(3), before = updater.Settings.LastRun;
         if (before != now) updater.Settings = updater.Settings with { LastRun = now };
         if (Version.TryParse(before, out var old) && old < Now && old.ToString(3) != now) ((MainWindow)Window.GetWindow(this)!).Tell(T("Updated to version {0}.", now));
-        await Task.Delay(3000); // the window and the drives come first
+        await Task.Delay(500); // the window and the drives come first
+        if (updater.Settings.Automatic) await LookAsync();
         await Updater.RemoveOldAsync(Exe);
-        updater.Forget();
-        if (updater.IsDue(DateTime.UtcNow)) await LookAsync();
+        if (_fetching is null) updater.Forget();
+        _ = KeepLookingAsync();
     }
 
-    /// <summary>null when GitHub could not be reached, otherwise whether something newer is there.</summary>
-    internal async Task<bool?> LookAsync()
+    internal static TimeSpan Pause { get; set; } = TimeSpan.FromHours(6);
+    private static Version? _later;
+
+    /// <summary>Some leave the app open for days. A change of the language opens another window, so it asks for the one that is there.</summary>
+    private static async Task KeepLookingAsync()
+    {
+        while (true)
+        {
+            await Task.Delay(Pause);
+            if (Application.Current?.MainWindow is MainWindow { Updates: { _session: { Found: null } s } bar } && s.Updater.Settings.Automatic) await bar.LookAsync(false);
+        }
+    }
+
+    /// <summary>null when GitHub could not be reached, otherwise whether something newer is there. Without afterLater, a version put off with "Later" stays away until the next start.</summary>
+    internal async Task<bool?> LookAsync(bool afterLater = true)
     {
         try { _session!.Found = await _session.Updater.LookAsync(Updater.IsInstalled(Exe)); }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or IOException) { return null; }
+        if (!afterLater && _session.Found?.Version == _later) _session.Found = null;
         if (_session.Found is null) return false;
         if (_fetching is null) Offer();
         return true;
@@ -53,7 +68,7 @@ public partial class UpdateBar : UserControl
 
     private void Offer()
     {
-        Title.Text = T("Version {0} is ready. You have {1}.", _session!.Found!.Text, Now.ToString(3));
+        Title.Text = T("New version {0} is here. You have {1}.", _session!.Found!.Text, Now.ToString(3));
         Show(false);
         Visibility = Visibility.Visible;
     }
@@ -77,7 +92,7 @@ public partial class UpdateBar : UserControl
         Bar.Value = part;
     }
 
-    private void Later_Click(object sender, RoutedEventArgs e) { _session!.Found = null; Visibility = Visibility.Collapsed; }
+    private void Later_Click(object sender, RoutedEventArgs e) { _later = _session!.Found?.Version; _session.Found = null; Visibility = Visibility.Collapsed; }
     private void Stop_Click(object sender, RoutedEventArgs e) => _fetching?.Cancel();
     private async void Go_Click(object sender, RoutedEventArgs e) => await UpdateAsync();
 

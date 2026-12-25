@@ -30,7 +30,7 @@ Both files are on the [releases page](https://github.com/Husnexa/Husnexa-Disk/re
 The app is not code-signed, so SmartScreen may warn at the first start. Every release has a `SHA256SUMS.txt` to check a download against:
 
 ```powershell
-Get-FileHash .\HusnexaDisk-Setup-1.13.1.exe
+Get-FileHash .\HusnexaDisk-Setup-1.14.0.exe
 ```
 
 ## What it does
@@ -57,7 +57,7 @@ Get-FileHash .\HusnexaDisk-Setup-1.13.1.exe
 - **This PC, Monitor:** processor, memory, graphics, disk and network over the last minute, with clock speed, graphics memory, network link and battery, the temperature of the graphics card and the disks where they report one, and the programs that use the most. It measures only while the page is open. The temperature of the processor is not shown, because that would need a driver.
 - **Start a scan from Explorer:** drag a folder into the window, or switch on "Scan with Husnexa Disk" for the right-click menu of folders and drives (on Windows 11 under "Show more options"). It is off until you want it, and uninstalling takes it away again. Windows does not allow dragging into the app while it runs as administrator.
 - **Back and forward:** two arrows go through the tabs and folders you had open, as in Explorer (Alt+Left and Alt+Right).
-- **Updates:** when a new version is out, the app says so at the bottom of the window. "Update now" fetches it from this project's releases, checks its SHA-256 and opens the new version, both installed and portable.
+- **Updates:** when a new version is out, the app says so at the top of the window, on the start page and on every other one, at every start until it is updated. "Update now" fetches it from this project's releases, checks its SHA-256 and opens the new version, both installed and portable.
 - **Undo:** everything the app moved, with a button to put it back, also after a restart. Each item is noted as it goes, so the list is right even when the PC loses power in the middle.
 
 ## Pictures
@@ -126,7 +126,7 @@ Needs the [.NET 8 SDK](https://dotnet.microsoft.com/download), and [Inno Setup 6
 ```powershell
 dotnet test                       # engine tests
 .\scripts\build.ps1               # publish\HusnexaDisk.exe, runs without .NET installed
-.\scripts\build.ps1 -Installer    # also dist\HusnexaDisk-Setup-1.13.1.exe and the portable exe
+.\scripts\build.ps1 -Installer    # also dist\HusnexaDisk-Setup-1.14.0.exe and the portable exe
 ```
 
 With the .NET 10 SDK installed, the portable exe is built with .NET 10 inside; releases are made that way.
@@ -141,7 +141,7 @@ With the .NET 10 SDK installed, the portable exe is built with .NET 10 inside; r
 
 ## Privacy
 
-No account and no telemetry. The only thing the app asks the internet for is its own latest version: once a day it reads the version number of the latest release from GitHub, which like any website sees the address of your connection. Nothing about you or your files is sent, and nothing is downloaded before you click "Update now". Switch it off on the start page with "Look for a new version once a day". The name at the bottom of the window opens the developer's GitHub page in your browser, only when you click it. The undo list, the Windows settings from before you changed them, the free space of each drive once a day (60 days), the last 20 scans of each place (names and sizes of files and folders from 1 MB, for the Changes tab) and the chosen theme and language are kept in `%LOCALAPPDATA%\Husnexa Disk` on your PC. "Forget earlier scans" on the Changes tab removes the scans of the place on the screen.
+No account and no telemetry. The only thing the app asks the internet for is its own latest version: at every start, and every 6 hours while it is open, it reads the version number of the latest release from GitHub, which like any website sees the address of your connection. Nothing about you or your files is sent, and nothing is downloaded before you click "Update now". Switch it off on the start page with "Look for new versions automatically". The name at the bottom of the window opens the developer's GitHub page in your browser, only when you click it. The undo list, the Windows settings from before you changed them, the free space of each drive once a day (60 days), the last 20 scans of each place (names and sizes of files and folders from 1 MB, for the Changes tab) and the chosen theme and language are kept in `%LOCALAPPDATA%\Husnexa Disk` on your PC. "Forget earlier scans" on the Changes tab removes the scans of the place on the screen.
 
 ## Support
 

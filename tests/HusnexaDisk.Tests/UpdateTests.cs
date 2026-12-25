@@ -80,16 +80,18 @@ public class UpdateTests
     }
 
     [Fact]
-    public async Task It_looks_once_a_day_and_never_when_switched_off()
+    public async Task It_finds_the_same_version_again_at_the_next_start()
     {
         using var t = new TempFolder();
+        // Written by 1.13, which looked once a day.
+        File.WriteAllText(Path.Combine(t.Path, "update.json"), """{"Automatic":false,"LastLook":"2026-12-24T04:22:27Z","LastRun":"1.13.1"}""");
         var u = new Updater(t.Path, Now, new Fake(Answer(), Content));
-        Assert.True(u.IsDue(DateTime.UtcNow));
-        await u.LookAsync(true);
-        Assert.False(u.IsDue(DateTime.UtcNow));
-        Assert.True(u.IsDue(DateTime.UtcNow.AddDays(1)));
-        u.Settings = u.Settings with { Automatic = false };
-        Assert.False(u.IsDue(DateTime.UtcNow.AddDays(9)));
+        Assert.Equal(new UpdateSettings(false, "1.13.1"), u.Settings);
+        u.Settings = u.Settings with { Automatic = true };
+        Assert.NotNull(await u.LookAsync(true));
+        var next = new Updater(t.Path, Now, new Fake(Answer(), Content));
+        Assert.True(next.Settings.Automatic);
+        Assert.NotNull(await next.LookAsync(true));
     }
 
     [Fact]

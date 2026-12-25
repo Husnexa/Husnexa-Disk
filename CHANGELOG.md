@@ -1,5 +1,10 @@
 # Changes
 
+## 1.14.0
+
+- A new version is announced at the top of the window, on the start page and on every other page, with "Update now" beside it.
+- The app looks for a new version at every start, and every 6 hours while it stays open, instead of once a day, so the notice comes back until the app is updated. It can still be switched off on the start page.
+
 ## 1.13.1
 
 - Undo keeps every item that was moved, also when the PC loses power or the app is ended in the middle.
